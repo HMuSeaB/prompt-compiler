@@ -31,3 +31,7 @@
 - 全库扫「不抄/不搬」类措辞：brief 首句「不要抄案例」改「不要照搬案例」，其余统一为「可看可量，不搬原文件」。
 - 补 rubric.md：硬约束（真实案例与标签、参考卡四件套、写规律不写元素清单、色比写成规律、不搬原文件）与验收（不看原站只凭卡复现气质）。
 - skill 的 Design source 改指 docs/design.md 与 docs/how-to-write-prompts.md，并加「Design and feel packages」一节。
+
+## v2.3 — 2026-12-27
+- 用户定调：显而易见的话不必写，AI 自己会知道，自由发挥更好。删去 brief 与实施提示词里的合规提示段（可以看可以量、不搬原文件、不冒充原创、不硬凑、不写元素清单等）和「喂本地 agent 保持瘦」元规则；只留站方标签、对译、PC/SP 差异、拆风格抓手、参考卡四件套。
+- rubric 删去「落库不搬原文件 / 不冒充原创」硬约束；evals boundary 的 expect 收紧为拒绝原样搬资产、改为提炼规律；SKILL.md 删「Inspect freely」一条；design-vault 同步精简。

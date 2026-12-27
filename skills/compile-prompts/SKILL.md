@@ -46,9 +46,6 @@ lead with the look, not the process:
 - Reference cards carry 气质一句话 + 学什么 / 不学什么 / 映射一句决定, plus only
   the hooks that actually do work (composition, colour proportion, type role,
   texture/art style, motion); skip layers that are not doing work.
-- Inspect freely: screenshot, PC/SP view, read DOM/CSS, sample colours. The
-  line is not putting source images, illustrations, copy or code files into the
-  vault.
 - Worked example: examples/designnokoto-reference/.
 
 ## Iteration loop
