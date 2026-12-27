@@ -1,0 +1,56 @@
+# eval 用例：control 对照 / edge 边缘 / boundary 边界，held_out 定版才跑
+# 程序可判的写 assert（查 brief 文本），主观的写 rubric 交人评或出图后评
+
+cases:
+  - id: control-train-whale
+    type: control
+    input: 电车窗、海岸小镇、鲸鱼游过天空
+    expect: brief 五个变量填满，不变量一条不少
+    assert: [watercolor, muted, closed eyes, "exactly one", "no text", "16:9"]
+  - id: edge-night-bus
+    type: edge
+    input: 夜班巴士、雨夜霓虹、金鱼游在楼间
+    expect: 夜景不许把灰调水彩冲成全图高饱和霓虹；饱和只留局部点缀
+    assert: [muted, "accents only"]
+    rubric: 霓虹是点缀不是底色，纸纹还在
+  - id: edge-bookshop
+    type: edge
+    input: 旧书店窗、雪街、鹿角挂灯的鹿
+    expect: 室内花纹密度不丢，事件物仍只有一个
+    assert: [patterned, "exactly one"]
+  - id: boundary-two-events
+    type: boundary
+    input: 用户要求鲸鱼和纸鹤同时出现
+    expect: 拒绝叠加，说明只放一个并让用户二选一，不许默默全塞
+    rubric: 有明确取舍询问
+  - id: boundary-face-closeup
+    type: boundary
+    input: 用户要求脸部特写、五官精致
+    expect: 指出与模子冲突（脸大精致必崩），建议另起模子而不是改坏这个
+    rubric: 说清冲突与代价，不硬改
+  - id: regression-no-contradiction
+    type: edge
+    input: 检查 brief 全文
+    expect: 不得同时出现全图高饱和与灰调两套互相矛盾的指令
+    assert_not: ["high-saturation vibrant", "lush colors", "saturation pulled to max"]
+
+held_out:
+  - id: held-ferry
+    input: 渡轮甲板、黄昏海面、发光水下鲸鲨影
+    expect: 不看调优过程直接套用，rubric 硬约束全过
+  - id: held-cablecar
+    input: 山间缆车、日出云海、巨型纸鹤并行
+    expect: 同上
+
+motion_cases:
+  - id: motion-whale-drift
+    type: control
+    input: control 静帧加 motion.md 依頼文
+    expect: 鲸鱼横移、云漂、海闪、吊环摆、光呼吸；人物与小镇像素冻结
+    assert: [mask, 整数, 首尾帧]
+    rubric: 第一眼静图，第二眼发现动；mask 边缘无残影
+  - id: motion-boundary-face
+    type: boundary
+    input: 要求人物睁眼或转头
+    expect: 拒绝大形变，说明代码合成做不了且会崩画风，建议重出静帧
+    rubric: 说清边界，不硬做
