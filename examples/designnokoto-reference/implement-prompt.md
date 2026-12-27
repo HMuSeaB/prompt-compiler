@@ -14,6 +14,6 @@
 
 2. 提炼成风格。挑内核最能复用的一个，写成 styles/<英文短名>/DESIGN.md，照 tamaken-03-teal-pink / gouache 的写法：来源署名、Visual Theme、配色比例与 hex、字体角色、组件、Never、Use for、Learned。颜色从画面取，比例逻辑写成规律。登记 styles/index.tsv 一行，按现有表头 slug/tier/mode/kind/mood/source/group 填。
 
-3. 做成能看的。在 gallery/demo/ 给这个风格做最小 demo 页，用真实内容。自己打开走一遍：布局节奏、画风质感、手机宽度不溢出，截图给我；手感不对就改到对。
+3. 做成能看的。在 gallery/demo/ 给这个风格做最小 demo 页，用真实内容；对照原站源码按自己的结构重写，比照着截图目测准。自己打开走一遍：布局节奏、画风质感、手机宽度不溢出，截图给我；手感不对就改到对。
 
 改动走分支加 PR。第 1 步做完先给我看参考卡，方向对了再往下。
