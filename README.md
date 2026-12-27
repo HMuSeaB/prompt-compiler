@@ -17,13 +17,16 @@
   - v0 补丁未合并被 eval 抓出（3/9），v1 合并后 9/9，静帧出图过 rubric
   - v2 动效部分编译自原作者 @shironagasu_ai 公开手法
 - examples/designnokoto-reference/ — 第二个案例：日式官网视觉参考检索
-  - brief + evals + 实施提示词；要风格不要规范，参考卡直接进 design-vault
+  - brief + evals + rubric + 实施提示词；要风格不要规范，参考卡直接进 design-vault
 
 ## 提示词包格式
 
 每个包一个目录：brief.md（瘦版粘贴）/ system.md（完整版）/
 contract.md（变量与输出契约）/ evals.yaml（control、edge、boundary、held-out）/
 rubric.md（硬软约束）/ CHANGELOG.md（每版改动理由）。
+
+小包可以只带用得到的文件：`examples/designnokoto-reference/` 没有 system.md /
+contract.md，多了 `implement-prompt.md`（把包落到具体仓库的执行提示词），其余同上。
 
 ## 平台
 

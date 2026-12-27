@@ -1,6 +1,7 @@
 # 提示词编译器（promptc）项目设计
 
-状态：设计稿，2026-12-27。先设计，后动手；本文未定事项在文末列明，不默认开工。
+状态：v0.2，2026-12-27。MVP 已跑通两个案例（cinemagraph、designnokoto-reference），
+项目名 promptc / skill 名 compile-prompts 沿用。
 
 ## 一句话定义
 
@@ -48,6 +49,9 @@
   主观任务写感觉与验收标准，不写死数值；数值不可避免时标「参考起点，勿照抄」。
 - CHANGELOG.md — 版本记录 v0、v1、v2……每版写清：改了什么、为什么改、
   哪条补丁是哪次翻车加的、eval 分数变化。补丁能 backtrack，不许来历不明。
+- implement-prompt.md（可选）— 把包落到具体仓库/项目的执行提示词。
+- 小包可以只带用得到的文件，不强迫每个文件都有（如 designnokoto-reference
+  无 system/contract，多了 implement-prompt）。
 
 ### 迭代闭环（半自动，人批准）
 
@@ -110,8 +114,9 @@
 - 包太重没人用：默认交付只推 brief.md，其余文件是依据和存档，不强迫全读。
 - 不碰密钥：提示词包里不写 token、cookie、账号信息，变量用占位符。
 
-## 待用户拍板
+## 已拍板（2026-12-27）
 
-1. MVP 案例选哪个：design-vault 简报 / X 帖提取 / 生图模子。
-2. skill 名字与项目名：暂名 compile-prompts / promptc，可换。
-3. 第一期 eval 跑法：纯手动对照，还是直接接 promptfoo（需先审计安装）。
+1. MVP 案例：先 cinemagraph，再 designnokoto-reference（设计类走瘦简报 + 风格卡，
+   不搭独立管线）。
+2. 名字：项目 promptc，skill compile-prompts。
+3. 第一期 eval：纯手动对照，暂不接 promptfoo；接入前先审计。

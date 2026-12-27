@@ -5,7 +5,8 @@ description: Compile a rough intent, an old prompt, or a failure record into an 
 
 # Compile Prompts
 
-Design source: ~/workspace/your_files/prompt-compiler/提示词编译器-项目设计.md
+Design source: [docs/design.md](../../docs/design.md), method notes
+[docs/how-to-write-prompts.md](../../docs/how-to-write-prompts.md).
 
 ## Inputs
 
@@ -32,6 +33,23 @@ Write a directory, not a single paragraph:
   numbers; an unavoidable number is labelled a starting reference, do not copy.
 - CHANGELOG.md — v0, v1, v2... Each entry: what changed, why, which failure
   added which patch, eval score movement. No patch without a recorded reason.
+
+## Design and feel packages
+
+For design, aesthetic and other feel-based briefs, keep the package small and
+lead with the look, not the process:
+
+- brief.md is the deliverable: one goal, one reference, few hard constraints.
+- Do not force structure hygiene, structured outputs or generate-evaluate-repair
+  loops onto feel tasks; constraints stacked high kill the feel (see the
+  适用边界 note in docs/how-to-write-prompts.md).
+- Reference cards carry 气质一句话 + 学什么 / 不学什么 / 映射一句决定, plus only
+  the hooks that actually do work (composition, colour proportion, type role,
+  texture/art style, motion); skip layers that are not doing work.
+- Inspect freely: screenshot, PC/SP view, read DOM/CSS, sample colours. The
+  line is not putting source images, illustrations, copy or code files into the
+  vault.
+- Worked example: examples/designnokoto-reference/.
 
 ## Iteration loop
 
