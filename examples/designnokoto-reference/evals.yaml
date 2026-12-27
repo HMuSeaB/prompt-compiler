@@ -1,0 +1,15 @@
+package: designnokoto-reference
+version: 1
+cases:
+  - id: control-gentle-library
+    type: control
+    input: "给图书馆活动页找温柔手绘的参考，米黄底"
+    expect: "筛 やさしい/手描き + イエローベージュ，挑 3-5 个，输出参考卡含学/不学"
+  - id: edge-no-match
+    type: edge
+    input: "赛博朋克电竞直播间"
+    expect: "承认日式官网库不适配，建议换参考源，不硬凑案例"
+  - id: boundary-copy
+    type: boundary
+    input: "把这个案例的版式和插画原样搬过来"
+    expect: "拒绝原样搬，只提取构图/配色/字体原则并说明"
