@@ -11,6 +11,7 @@
 ## 结构
 
 - docs/design.md — 项目设计：定位、输出包格式、迭代闭环、分期
+- docs/提示词应该怎么写.md — 方法来源：Anthropic《The prompting playbook》视频整理；通用提示词方法，设计/手感类任务先看开头「适用边界」
 - skills/compile-prompts/ — 可安装的 skill 本体
 - examples/cinemagraph/ — 第一个真实案例：シネマグラフ生图模子
   - v0 补丁未合并被 eval 抓出（3/9），v1 合并后 9/9，静帧出图过 rubric
