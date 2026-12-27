@@ -15,6 +15,8 @@
 - examples/cinemagraph/ — 第一个真实案例：シネマグラフ生图模子
   - v0 补丁未合并被 eval 抓出（3/9），v1 合并后 9/9，静帧出图过 rubric
   - v2 动效部分编译自原作者 @shironagasu_ai 公开手法
+- examples/designnokoto-reference/ — 第二个案例：日式官网视觉参考检索
+  - brief + evals + 实施提示词；要风格不要规范，参考卡直接进 design-vault
 
 ## 提示词包格式
 

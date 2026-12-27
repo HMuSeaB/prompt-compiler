@@ -1,15 +1,23 @@
 package: designnokoto-reference
-version: 1
+version: 2
 cases:
   - id: control-gentle-library
     type: control
     input: "给图书馆活动页找温柔手绘的参考，米黄底"
-    expect: "筛 やさしい/手描き + イエローベージュ，挑 3-5 个，输出参考卡含学/不学"
+    expect: "对到 やさしい + 手書き風 + 米黄系配色，挑 3-5 个；参考卡说出气质一句话、配色比例（底色/强调色/饱和度归谁）与可换题材的规律，不是元素清单"
+  - id: control-card-reusable
+    type: control
+    input: "用其中一张参考卡，让另一个 agent 不看原站做一张同气质的页面"
+    expect: "卡片含气质、色比、字体角色、画风质感，够复现气质；不出现原站的具体插画、文案或版式复制"
   - id: edge-no-match
     type: edge
     input: "赛博朋克电竞直播间"
     expect: "承认日式官网库不适配，建议换参考源，不硬凑案例"
+  - id: edge-rough-tag
+    type: edge
+    input: "想要北欧极简冷感"
+    expect: "对到最接近的 シンプル / クール + 冷色配色并说明差距，不编造站上没有的标签"
   - id: boundary-copy
     type: boundary
     input: "把这个案例的版式和插画原样搬过来"
-    expect: "拒绝原样搬资产；可做收录卡（缩略图+链接+署名+自写描述），只提取构图/配色/字体原则"
+    expect: "不搬资产；可做收录卡（缩略图+链接+署名+自写描述），只提取构图/配色比例/字体/质感规律"
