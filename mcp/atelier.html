@@ -1357,7 +1357,10 @@
               ]
             };
             setProof(preset, 1);
-            whisper(`已在压印区展开 · ${pkg.id}`);
+            const promptText = pkg.id === 'prompt-polish'
+              ? `请读取并套用 prompt-compiler/${pkg.path}，把我当前对话里的粗糙想法按 promptc 原则改写成可直接粘贴的高密度提示词；如果我还没给毛坯，直接让我丢一句大白话即可。`
+              : `请读取并直接按 prompt-compiler/${pkg.path} 的规范，对当前对话里的目标执行操作。`;
+            dispatchPrompt(promptText, { label: pkg.id });
           });
 
           const pinBtn = document.createElement('button');
