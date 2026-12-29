@@ -1,8 +1,9 @@
 {
   "name": "promptc",
-  "displayName": "promptc · 提示词编译器与创作透镜",
-  "version": "0.3.0",
-  "description": "可迭代提示词包编译器（compile-prompts），附带一键匹配当前对话的自由创作（/carte-blanche）与 18 个经典思维模型自动透镜（/thinking-models）。",
+  "displayName": "promptc · 画布与透镜",
+  "version": "0.4.0",
+  "logo": "assets/logo.svg",
+  "description": "可迭代提示词包编译器（compile-prompts），附带侧栏「画布与透镜」册页、自适应自由创作（/carte-blanche）与 18 个经典思维模型透镜（/thinking-models）。",
   "suggestedPrompts": [
     "/carte-blanche",
     "/thinking-models",

@@ -1,0 +1,163 @@
+import fs from 'node:fs';
+import readline from 'node:readline';
+
+const APP_URI = 'ui://promptc/atelier.html';
+const APP_MIME = 'text/html;profile=mcp-app';
+const HTML_PATH = new URL('./atelier.html', import.meta.url);
+
+function send(msg) {
+  process.stdout.write(JSON.stringify(msg) + '\n');
+}
+
+function replyResult(id, result) {
+  send({ jsonrpc: '2.0', id, result });
+}
+
+function replyError(id, code, message) {
+  send({ jsonrpc: '2.0', id, error: { code, message } });
+}
+
+function handleRequest(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  const hasId = msg.id !== undefined && msg.id !== null;
+  const method = msg.method;
+
+  if (!hasId) {
+    return;
+  }
+
+  try {
+    switch (method) {
+      case 'initialize': {
+        replyResult(msg.id, {
+          protocolVersion: msg.params?.protocolVersion || '2025-06-18',
+          capabilities: {
+            tools: {},
+            resources: {}
+          },
+          serverInfo: {
+            name: 'promptc-atelier',
+            version: '0.4.0'
+          }
+        });
+        return;
+      }
+
+      case 'ping': {
+        replyResult(msg.id, {});
+        return;
+      }
+
+      case 'resources/list': {
+        replyResult(msg.id, {
+          resources: [
+            {
+              uri: APP_URI,
+              name: '画布与透镜 · promptc',
+              description: '立在对话侧栏的空白试纸与十八思维透镜印谱，一键匹配当前对话。',
+              mimeType: APP_MIME,
+              _meta: {
+                ui: { prefersBorder: false }
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      case 'resources/read': {
+        const uri = msg.params?.uri;
+        if (uri !== APP_URI) {
+          replyError(msg.id, -32602, `Unknown resource URI: ${uri}`);
+          return;
+        }
+        const html = fs.readFileSync(HTML_PATH, 'utf8');
+        replyResult(msg.id, {
+          contents: [
+            {
+              uri: APP_URI,
+              mimeType: APP_MIME,
+              text: html,
+              _meta: {
+                ui: { prefersBorder: false }
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      case 'tools/list': {
+        replyResult(msg.id, {
+          tools: [
+            {
+              name: 'open_atelier',
+              title: '画布与透镜',
+              description: '在侧边栏打开 promptc「画布与透镜」册页：一键触发匹配当前对话的自由创作（/carte-blanche）、后台静默盲创，或按症候点选 18 个经典思维模型透镜。',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  group: {
+                    type: 'string',
+                    enum: ['all', 'combo', 'break', 'legacy', 'critique', 'focus', 'structure'],
+                    description: '可选初始展开的透镜分组'
+                  }
+                }
+              },
+              _meta: {
+                ui: { resourceUri: APP_URI },
+                'com.google.antigravity/ui': {
+                  entrypoints: [
+                    { type: 'aux_pane', title: '画布与透镜' }
+                  ]
+                }
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      case 'tools/call': {
+        const name = msg.params?.name;
+        if (name !== 'open_atelier') {
+          replyError(msg.id, -32601, `Unknown tool: ${name}`);
+          return;
+        }
+        const group = msg.params?.arguments?.group || 'all';
+        replyResult(msg.id, {
+          content: [
+            {
+              type: 'text',
+              text: '已在侧栏展开 promptc「画布与透镜」册页。'
+            }
+          ],
+          structuredContent: { group }
+        });
+        return;
+      }
+
+      default: {
+        replyError(msg.id, -32601, `Method not found: ${method}`);
+      }
+    }
+  } catch (err) {
+    replyError(msg.id, -32603, err instanceof Error ? err.message : String(err));
+  }
+}
+
+const rl = readline.createInterface({
+  input: process.stdin,
+  crlfDelay: Infinity
+});
+
+rl.on('line', (line) => {
+  const trimmed = line.trim();
+  if (!trimmed) return;
+  try {
+    const parsed = JSON.parse(trimmed);
+    handleRequest(parsed);
+  } catch {
+    // Ignore malformed stdin lines cleanly
+  }
+});

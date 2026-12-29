@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>画布与透镜 · promptc</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --paper: #FAF7F0;
+      --paper-elev: #F3EEE3;
+      --ink: #181614;
+      --ink-muted: #6E675C;
+      --ink-faint: #9E9587;
+      --rule: rgba(24, 22, 20, 0.11);
+      --rule-strong: rgba(24, 22, 20, 0.28);
+      --wash: rgba(24, 22, 20, 0.036);
+      --seal: #C4452B;
+      --seal-soft: rgba(196, 69, 43, 0.12);
+      --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+      --sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", sans-serif);
+      --mono: var(--font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace);
+    }
+
+    html[data-theme="dark"] {
+      --paper: #151412;
+      --paper-elev: #1C1A17;
+      --ink: #EDE7DB;
+      --ink-muted: #968D7F;
+      --ink-faint: #665F54;
+      --rule: rgba(237, 231, 219, 0.10);
+      --rule-strong: rgba(237, 231, 219, 0.28);
+      --wash: rgba(237, 231, 219, 0.042);
+      --seal: #D9684E;
+      --seal-soft: rgba(217, 104, 78, 0.15);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .sheet {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 18px 40px;
+    }
+
+    /* Quiet top colophon */
+    .colophon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .seal-mark {
+      width: 15px;
+      height: 15px;
+      border-radius: 2px;
+      background: var(--seal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seal-mark::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: 1.4px solid var(--paper);
+    }
+
+    .brand-title {
+      font-family: var(--serif);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .paper-switch {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--rule);
+      color: var(--ink-muted);
+      font-family: var(--sans);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .paper-switch:hover {
+      color: var(--ink);
+      border-color: var(--rule-strong);
+    }
+
+    /* Blank Proof Sheet (Carte Blanche) */
+    .proof-wrap {
+      margin-top: 16px;
+    }
+
+    .proof-stage {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 26px 18px 24px;
+      cursor: pointer;
+      overflow: hidden;
+      display: block;
+      transition: background-color 180ms ease;
+    }
+
+    .proof-stage:hover {
+      background: var(--wash);
+    }
+
+    .proof-stage:focus-visible {
+      outline: 1px solid var(--seal);
+      outline-offset: -1px;
+    }
+
+    /* Four printmaker L-crop marks instead of a heavy box */
+    .crop {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+      border-color: var(--rule-strong);
+      border-style: solid;
+      transition: border-color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .crop.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+    .crop.tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+    .crop.bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+    .crop.br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+    .proof-stage:hover .crop {
+      border-color: var(--seal);
+    }
+    .proof-stage:active .crop.tl { transform: translate(2px, 2px); }
+    .proof-stage:active .crop.tr { transform: translate(-2px, 2px); }
+    .proof-stage:active .crop.bl { transform: translate(2px, -2px); }
+    .proof-stage:active .crop.br { transform: translate(-2px, -2px); }
+
+    .proof-headline {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 400;
+      line-height: 1.35;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      margin: 0 0 6px;
+    }
+
+    .proof-en {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0 0 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .proof-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-faint);
+    }
+
+    .proof-cue {
+      color: var(--seal);
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .proof-stage:hover .proof-cue {
+      transform: translateX(2px);
+    }
+
+    .ink-ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid var(--seal);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0.75;
+      animation: rippleOut 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes rippleOut {
+      to {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
+      }
+    }
+
+    /* Sub-actions under proof sheet */
+    .proof-subbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      margin-top: 4px;
+    }
+
+    .sub-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .sub-btn + .sub-btn {
+      border-left: 1px solid var(--rule);
+    }
+
+    .sub-btn:hover {
+      color: var(--ink);
+      background: var(--wash);
+    }
+
+    .sub-btn span.arrow {
+      color: var(--ink-faint);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    /* Auto-diagnose Thinking Models pulse bar */
+    .auto-lens {
+      margin-top: 22px;
+      width: 100%;
+      appearance: none;
+      background: var(--paper-elev);
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 12px 14px;
+      text-align: left;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .auto-lens:hover {
+      border-color: var(--rule-strong);
+      background: var(--wash);
+    }
+
+    .auto-lens-title {
+      font-family: var(--serif);
+      font-size: 14.5px;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .auto-lens-desc {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .auto-lens-go {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--seal);
+      flex-shrink: 0;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .auto-lens:hover .auto-lens-go {
+      transform: translateX(3px);
+    }
+
+    /* Symptom underline tabs */
+    .tabs {
+      margin-top: 18px;
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--rule);
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid transparent;
+      margin-bottom: -1px;
+      padding: 6px 1px 8px;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+
+    .tab:hover {
+      color: var(--ink);
+    }
+
+    .tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--seal);
+      font-weight: 500;
+    }
+
+    /* Clean hairline ledger of 18 lenses + 5 paired combos */
+    .ledger {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .lens-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--rule);
+      transition: background-color 140ms ease;
+    }
+
+    .lens-row:hover {
+      background: var(--wash);
+    }
+
+    .lens-trigger {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: inherit;
+      text-align: left;
+      padding: 11px 8px 11px 2px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .lens-head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .lens-zh {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .lens-en {
+      font-size: 11.5px;
+      color: var(--ink-faint);
+    }
+
+    .lens-symptom {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .pin-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--ink-faint);
+      font-family: var(--sans);
+      font-size: 11px;
+      padding: 0 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      align-self: center;
+      height: 26px;
+      border-radius: 2px;
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+
+    .pin-btn:hover {
+      color: var(--ink);
+      background: var(--paper-elev);
+    }
+
+    .pin-btn.pinned {
+      color: var(--seal);
+      background: var(--seal-soft);
+      font-weight: 500;
+    }
+
+    /* Quiet bottom status whisper */
+    .whisper-toast {
+      position: fixed;
+      left: 18px;
+      right: 18px;
+      bottom: 12px;
+      max-width: 444px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 12px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .whisper-toast.visible {
+      opacity: 0.96;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="colophon">
+      <div class="brand">
+        <span class="seal-mark" aria-hidden="true"></span>
+        <span class="brand-title">画布与透镜 · promptc</span>
+      </div>
+      <button type="button" id="themeBtn" class="paper-switch" title="切换白昼棉纸 / 夜色乌金纸">纸色</button>
+    </header>
+
+    <section class="proof-wrap" aria-label="空白试纸">
+      <button type="button" id="carteBtn" class="proof-stage">
+        <span class="crop tl"></span>
+        <span class="crop tr"></span>
+        <span class="crop bl"></span>
+        <span class="crop br"></span>
+        <h1 class="proof-headline">用你觉得最美的方式</h1>
+        <p class="proof-en">Make whatever you want, in the way you find most beautiful.</p>
+        <div class="proof-meta">
+          <span>自动匹配当前对话 · 有题重塑，无题盲创</span>
+          <span class="proof-cue">投递 →</span>
+        </div>
+      </button>
+
+      <div class="proof-subbar">
+        <button type="button" id="rerollBtn" class="sub-btn">
+          <span>换种介质再做一件</span>
+          <span class="arrow">/2</span>
+        </button>
+        <button type="button" id="bgNewBtn" class="sub-btn" title="不打断当前窗口，在后台新开独立会话静默盲创">
+          <span>后台静默新开一局</span>
+          <span class="arrow">↗</span>
+        </button>
+      </div>
+    </section>
+
+    <button type="button" id="autoLensBtn" class="auto-lens">
+      <span>
+        <span class="auto-lens-title">自动诊脉 · 十八透镜</span>
+        <span class="auto-lens-desc">不翻表，由模型按当前对话症结自选 1–2 把刀切入</span>
+      </span>
+      <span class="auto-lens-go">/thinking-models →</span>
+    </button>
+
+    <nav class="tabs" id="tabBar" aria-label="按症候筛选透镜"></nav>
+    <ul class="ledger" id="ledger"></ul>
+  </main>
+
+  <div id="toast" class="whisper-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const TABS = [
+        { id: 'all', label: '全部' },
+        { id: 'combo', label: '双刀组合' },
+        { id: 'break', label: '破惯性' },
+        { id: 'legacy', label: '动旧码' },
+        { id: 'critique', label: '挑硬伤' },
+        { id: 'focus', label: '抓瓶颈' },
+        { id: 'structure', label: '理结构' }
+      ];
+
+      const LENSES = [
+        // Paired combos
+        {
+          id: 'c1', group: 'combo',
+          zh: '第一性原理 + 奥卡姆剃刀', en: 'First Principles + Occam’s Razor',
+          symptom: '剥掉历史惯例与多余封装，重构最简方案'
+        },
+        {
+          id: 'c2', group: 'combo',
+          zh: '逆向思维 + 二阶思维', en: 'Inversion + Second-Order',
+          symptom: '先假设彻底败北倒推死穴，再追长期连锁副作用'
+        },
+        {
+          id: 'c3', group: 'combo',
+          zh: '魔鬼代言人 + 可证伪原则', en: 'Devil’s Advocate + Falsifiability',
+          symptom: '拒绝顺杆爬，专攻薄弱假设并设计推翻结论的反例'
+        },
+        {
+          id: 'c4', group: 'combo',
+          zh: 'MECE 原则 + 金字塔原理', en: 'MECE + Pyramid Principle',
+          symptom: '不重不漏拆清边界，结论先行收束混乱输出'
+        },
+        {
+          id: 'c5', group: 'combo',
+          zh: '最小可行原则 + 贝叶斯思维', en: 'MVP + Bayesian Updating',
+          symptom: '用最低代价实验探路，按新证据持续改判'
+        },
+
+        // 1. Break inertia & bloat
+        {
+          id: 'm3', group: 'break',
+          zh: '第一性原理', en: 'First Principles',
+          symptom: '顺着旧惯例越改越绕时，回到客观事实从底层重推'
+        },
+        {
+          id: 'm2', group: 'break',
+          zh: '奥卡姆剃刀', en: 'Occam’s Razor',
+          symptom: '砍掉非必要的假设、步骤、依赖和空壳抽象'
+        },
+        {
+          id: 'm10', group: 'break',
+          zh: '消融实验', en: 'Ablation Study',
+          symptom: '逐个拿掉方案里的模块看结果变化，淘汰陪跑设计'
+        },
+
+        // 2. Legacy code & risk
+        {
+          id: 'm7', group: 'legacy',
+          zh: '切斯特顿的栅栏', en: 'Chesterton’s Fence',
+          symptom: '删改旧代码或旧规则前，先查清它当初为何立在那'
+        },
+        {
+          id: 'm1', group: 'legacy',
+          zh: '逆向思维', en: 'Inversion',
+          symptom: '假设当前方案上线后彻底失败，倒推关键致败因素'
+        },
+        {
+          id: 'm5', group: 'legacy',
+          zh: '二阶思维', en: 'Second-Order Thinking',
+          symptom: '不止看眼下修通，逐层推演下游连锁反应与隐性成本'
+        },
+
+        // 3. Critique & anti-sycophancy
+        {
+          id: 'm15', group: 'critique',
+          zh: '魔鬼代言人', en: 'Devil’s Advocate',
+          symptom: '不迎合你的倾向，提出最有杀伤力的反驳与漏洞清单'
+        },
+        {
+          id: 'm8', group: 'critique',
+          zh: '可证伪原则', en: 'Falsifiability',
+          symptom: '停止替可疑结论找补，主动设计能证伪它的最小实验'
+        },
+        {
+          id: 'm4', group: 'critique',
+          zh: '古德哈特定律', en: 'Goodhart’s Law',
+          symptom: '排查是否为了凑跑分、覆盖率或表面指标而伤了真实体验'
+        },
+        {
+          id: 'm12', group: 'critique',
+          zh: '贝叶斯思维', en: 'Bayesian Updating',
+          symptom: '新报错或新证据出现时，评估权重并果断修正旧判断'
+        },
+        {
+          id: 'm17', group: 'critique',
+          zh: '交叉验证', en: 'Cross-Validation',
+          symptom: '搁置既有推导，换一条独立证据链重算并核对差异'
+        },
+
+        // 4. Bottleneck & lean bets
+        {
+          id: 'm13', group: 'focus',
+          zh: '约束理论', en: 'Theory of Constraints',
+          symptom: '别在非瓶颈处空转优化，找出卡住全局吞吐的那一处先打通'
+        },
+        {
+          id: 'm9', group: 'focus',
+          zh: '二八法则', en: 'Pareto 80/20',
+          symptom: '揪出决定主干收益的少数关键项，砍掉边角料消耗'
+        },
+        {
+          id: 'm14', group: 'focus',
+          zh: '最小可行原则', en: 'Minimum Viable Experiment',
+          symptom: '大铺基建前，先设计周期最短的一步实验验真核心假设'
+        },
+
+        // 5. Clarity & compounding
+        {
+          id: 'm6', group: 'structure',
+          zh: '费曼学习法', en: 'Feynman Technique',
+          symptom: '剥掉专业黑话用大白话讲透，讲不顺的地方就是逻辑盲区'
+        },
+        {
+          id: 'm16', group: 'structure',
+          zh: 'MECE 原则', en: 'Mutually Exclusive, Collectively Exhaustive',
+          symptom: '分类维度相互独立、完全穷尽，防重叠与漏边界'
+        },
+        {
+          id: 'm11', group: 'structure',
+          zh: '金字塔原理', en: 'Pyramid Principle',
+          symptom: '结论先行再分层展开论据，治好三屏找不到重点的流水账'
+        },
+        {
+          id: 'm18', group: 'structure',
+          zh: '复利效应', en: 'Compounding',
+          symptom: '排完大坑后复盘，把高频教训沉淀成下次自动生效的规则或检查'
+        }
+      ];
+
+      // Minimal MCP Apps JSON-RPC 2.0 client (protocolVersion "2026-01-26")
+      let mcpConnected = false;
+      let hostCaps = {};
+      let reqSeq = 1;
+      const pending = new Map();
+
+      function sendRpcRequest(method, params) {
+        return new Promise((resolve, reject) => {
+          if (window.parent === window) {
+            reject(new Error('standalone'));
+            return;
+          }
+          const id = reqSeq++;
+          const timer = setTimeout(() => {
+            pending.delete(id);
+            reject(new Error('timeout'));
+          }, 2200);
+          pending.set(id, { resolve, reject, timer });
+          window.parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*');
+        });
+      }
+
+      function sendRpcNotification(method, params = {}) {
+        if (window.parent === window) return;
+        window.parent.postMessage({ jsonrpc: '2.0', method, params }, '*');
+      }
+
+      function applyTheme(theme) {
+        if (theme === 'dark' || theme === 'light') {
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        }
+      }
+
+      window.addEventListener('message', (ev) => {
+        const msg = ev.data;
+        if (!msg || msg.jsonrpc !== '2.0') return;
+
+        if (msg.id !== undefined && (msg.result !== undefined || msg.error !== undefined)) {
+          const entry = pending.get(msg.id);
+          if (entry) {
+            clearTimeout(entry.timer);
+            pending.delete(msg.id);
+            if (msg.error) entry.reject(msg.error);
+            else entry.resolve(msg.result);
+          }
+          return;
+        }
+
+        if (msg.method === 'ping' || msg.method === 'ui/resource-teardown') {
+          if (msg.id !== undefined) {
+            window.parent.postMessage({ jsonrpc: '2.0', id: msg.id, result: {} }, '*');
+          }
+          return;
+        }
+
+        if (msg.method === 'ui/notifications/host-context-changed') {
+          if (msg.params?.theme) applyTheme(msg.params.theme);
+          return;
+        }
+
+        if (msg.method === 'ui/notifications/tool-input' || msg.method === 'ui/notifications/tool-result') {
+          const g = msg.params?.arguments?.group || msg.params?.structuredContent?.group;
+          if (g && TABS.some((t) => t.id === g)) {
+            activeTab = g;
+            renderTabs();
+            renderLedger();
+          }
+        }
+      });
+
+      async function initMcpBridge() {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark ? 'dark' : 'light');
+
+        if (window.parent === window) return;
+        try {
+          const res = await sendRpcRequest('ui/initialize', {
+            appInfo: { name: 'promptc-atelier', version: '0.4.0' },
+            appCapabilities: {},
+            protocolVersion: '2026-01-26'
+          });
+          mcpConnected = true;
+          hostCaps = res?.hostCapabilities || {};
+          if (res?.hostContext?.theme) {
+            applyTheme(res.hostContext.theme);
+          }
+          sendRpcNotification('ui/notifications/initialized', {});
+
+          // Report natural height for inline views
+          const reportSize = () => {
+            const h = Math.ceil(document.documentElement.scrollHeight);
+            const w = Math.ceil(window.innerWidth);
+            sendRpcNotification('ui/notifications/size-changed', { width: w, height: h });
+          };
+          reportSize();
+          new ResizeObserver(reportSize).observe(document.body);
+        } catch {
+          mcpConnected = false;
+        }
+      }
+
+      let toastTimer = null;
+      const toastEl = document.getElementById('toast');
+      function whisper(text) {
+        toastEl.textContent = text;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 1900);
+      }
+
+      async function dispatchPrompt(text, opts = {}) {
+        const targetNew = Boolean(opts.targetNew);
+        if (mcpConnected && hostCaps.message) {
+          try {
+            const params = {
+              role: 'user',
+              content: [{ type: 'text', text }]
+            };
+            if (targetNew) {
+              params._meta = {
+                'com.google.antigravity/message': { target: 'new' }
+              };
+            }
+            const res = await sendRpcRequest('ui/message', params);
+            if (!res?.isError) {
+              whisper(targetNew ? '已在后台开启独立盲创会话' : `已投递至当前对话 · ${opts.label || text}`);
+              return;
+            }
+          } catch {
+            // Fall through to clipboard fallback
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          whisper(`已复制指令（粘贴即跑）· ${opts.label || text}`);
+        } catch {
+          whisper(`指令：${text}`);
+        }
+      }
+
+      let pinnedId = null;
+
+      async function togglePinLens(lens) {
+        if (pinnedId === lens.id) {
+          pinnedId = null;
+          renderLedger();
+          if (mcpConnected && hostCaps.updateModelContext) {
+            await sendRpcRequest('ui/update-model-context', { content: [] }).catch(() => {});
+          }
+          whisper('已取下输入框透镜');
+          return;
+        }
+
+        pinnedId = lens.id;
+        renderLedger();
+        const contextInstruction =
+          `[思维透镜：${lens.zh} (${lens.en})] 请直接用该思维模型切入我接下来的问题：禁背百科定义，绑定当前对话具体代码/方案对象，结尾给出明确删改或验证动作。`;
+
+        if (mcpConnected && hostCaps.updateModelContext) {
+          try {
+            await sendRpcRequest('ui/update-model-context', {
+              content: [
+                {
+                  type: 'text',
+                  text: contextInstruction,
+                  _meta: {
+                    'com.google.antigravity/ui': {
+                      label: `透镜 · ${lens.zh}`,
+                      description: lens.symptom
+                    }
+                  }
+                }
+              ]
+            });
+            whisper(`已夹入下一句输入 · ${lens.zh}`);
+            return;
+          } catch {
+            // fallback
+          }
+        }
+        await dispatchPrompt(`/thinking-models ${lens.zh}`, { label: lens.zh });
+        pinnedId = null;
+        renderLedger();
+      }
+
+      // UI rendering
+      let activeTab = 'all';
+      const tabBar = document.getElementById('tabBar');
+      const ledger = document.getElementById('ledger');
+
+      function renderTabs() {
+        tabBar.innerHTML = '';
+        for (const t of TABS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tab' + (t.id === activeTab ? ' active' : '');
+          btn.textContent = t.label;
+          btn.addEventListener('click', () => {
+            activeTab = t.id;
+            renderTabs();
+            renderLedger();
+          });
+          tabBar.appendChild(btn);
+        }
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = '';
+        const list = activeTab === 'all'
+          ? LENSES
+          : LENSES.filter((item) => item.group === activeTab);
+
+        for (const item of list) {
+          const li = document.createElement('li');
+          li.className = 'lens-row';
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'lens-trigger';
+          mainBtn.innerHTML = `
+            <div class="lens-head">
+              <span class="lens-zh">${item.zh}</span>
+              <span class="lens-en">${item.en}</span>
+            </div>
+            <div class="lens-symptom">${item.symptom}</div>
+          `;
+          mainBtn.addEventListener('click', () => {
+            dispatchPrompt(`/thinking-models ${item.zh}`, { label: item.zh });
+          });
+
+          const pinBtn = document.createElement('button');
+          pinBtn.type = 'button';
+          const isPinned = pinnedId === item.id;
+          pinBtn.className = 'pin-btn' + (isPinned ? ' pinned' : '');
+          pinBtn.textContent = isPinned ? '已夹' : '夹入';
+          pinBtn.title = '把这枚透镜夹到你下一句输入框上方，随你的话一起发出';
+          pinBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePinLens(item);
+          });
+
+          li.appendChild(mainBtn);
+          li.appendChild(pinBtn);
+          ledger.appendChild(li);
+        }
+      }
+
+      // Top proof-sheet ripple + dispatch
+      const carteBtn = document.getElementById('carteBtn');
+      carteBtn.addEventListener('click', (e) => {
+        const rect = carteBtn.getBoundingClientRect();
+        const x = (e.clientX || rect.left + rect.width / 2) - rect.left;
+        const y = (e.clientY || rect.top + rect.height / 2) - rect.top;
+        const ring = document.createElement('span');
+        ring.className = 'ink-ripple';
+        ring.style.width = '84px';
+        ring.style.height = '84px';
+        ring.style.left = `${x}px`;
+        ring.style.top = `${y}px`;
+        carteBtn.appendChild(ring);
+        setTimeout(() => ring.remove(), 600);
+
+        dispatchPrompt('/carte-blanche', { label: '空白试纸' });
+      });
+
+      document.getElementById('rerollBtn').addEventListener('click', () => {
+        dispatchPrompt('/carte-blanche 换一种你刚才没碰过的介质，再做一件。', {
+          label: '二轮换介质'
+        });
+      });
+
+      document.getElementById('bgNewBtn').addEventListener('click', () => {
+        dispatchPrompt('用你觉得最美的方式，做任何你想做的东西。', {
+          targetNew: true,
+          label: '后台盲创'
+        });
+      });
+
+      document.getElementById('autoLensBtn').addEventListener('click', () => {
+        dispatchPrompt('/thinking-models', { label: '自动诊脉' });
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      renderTabs();
+      renderLedger();
+      initMcpBridge();
+    })();
+  </script>
+</body>
+</html>
