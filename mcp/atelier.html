@@ -44,16 +44,16 @@
       background: var(--paper);
       color: var(--ink);
       font-family: var(--sans);
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 14px;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
       user-select: none;
     }
 
     .sheet {
-      max-width: 480px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 18px 18px 40px;
+      padding: 22px 24px 48px;
     }
 
     /* Quiet top colophon */
@@ -92,7 +92,7 @@
 
     .brand-title {
       font-family: var(--serif);
-      font-size: 14px;
+      font-size: 15.5px;
       letter-spacing: 0.08em;
       color: var(--ink);
     }
@@ -457,8 +457,8 @@
       border: none;
       color: var(--ink-muted);
       font-family: var(--sans);
-      font-size: 12px;
-      padding: 6px 8px;
+      font-size: 13px;
+      padding: 7px 10px;
       border-radius: 2px;
       cursor: pointer;
       transition: background-color 140ms ease, color 140ms ease;
@@ -496,14 +496,14 @@
 
     .section-title {
       font-family: var(--serif);
-      font-size: 13px;
+      font-size: 14px;
       letter-spacing: 0.08em;
       color: var(--ink);
     }
 
     .section-meta {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11.5px;
       color: var(--ink-faint);
       letter-spacing: 0.04em;
     }
@@ -511,7 +511,7 @@
     .press-box {
       position: relative;
       margin-top: 10px;
-      padding: 12px 12px 10px;
+      padding: 14px 16px 12px;
       border: 1px solid var(--rule);
       background: var(--wash);
       border-radius: 2px;
@@ -526,7 +526,7 @@
       margin-bottom: 8px;
       border-bottom: 1px solid var(--rule);
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11.5px;
     }
 
     .press-path {
@@ -550,8 +550,8 @@
 
     .press-text {
       font-family: var(--serif);
-      font-size: 12.5px;
-      line-height: 1.75;
+      font-size: 13.5px;
+      line-height: 1.8;
       color: var(--ink);
       cursor: pointer;
     }
@@ -679,18 +679,83 @@
       border-left: 1px solid var(--rule);
     }
 
+    .pkg-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+      flex-wrap: wrap;
+    }
+
+    .pkg-filters {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pkg-filter {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid transparent;
+      padding: 2px 0 4px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+
+    .pkg-filter:hover {
+      color: var(--ink);
+    }
+
+    .pkg-filter.is-active {
+      color: var(--ink);
+      border-bottom-color: var(--seal);
+      font-weight: 500;
+    }
+
+    .pkg-search {
+      width: 150px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12px;
+      padding: 2px 4px 4px;
+      outline: none;
+      transition: border-color 140ms ease, width 160ms ease;
+    }
+
+    .pkg-search::placeholder {
+      color: var(--ink-faint);
+    }
+
+    .pkg-search:focus {
+      border-bottom-color: var(--rule-strong);
+      width: 185px;
+    }
+
     .pkg-ledger {
       list-style: none;
       margin: 4px 0 0;
       padding: 0;
     }
 
+    .pkg-item {
+      border-bottom: 1px solid var(--rule);
+    }
+
     .pkg-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid var(--rule);
+      gap: 10px;
     }
 
     .pkg-trigger {
@@ -701,7 +766,7 @@
       border: none;
       color: inherit;
       text-align: left;
-      padding: 9px 2px;
+      padding: 11px 2px;
       cursor: pointer;
     }
 
@@ -712,11 +777,12 @@
     .pkg-head {
       display: flex;
       align-items: baseline;
-      gap: 7px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .pkg-name {
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 500;
       color: var(--ink);
       transition: color 140ms ease;
@@ -724,17 +790,83 @@
 
     .pkg-files {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 11px;
       color: var(--ink-faint);
     }
 
     .pkg-desc {
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: var(--ink-muted);
-      margin-top: 2px;
+      margin-top: 3px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .pkg-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pkg-preview-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--rule);
+      color: var(--ink-muted);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+
+    .pkg-preview-btn:hover,
+    .pkg-preview-btn.is-open {
+      color: var(--ink);
+      border-color: var(--rule-strong);
+    }
+
+    .pkg-drawer {
+      margin: 0 0 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--rule);
+      background: var(--wash);
+      border-radius: 2px;
+      user-select: text;
+    }
+
+    .pkg-drawer-pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .pkg-drawer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-faint);
+    }
+
+    .pkg-drawer-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Quiet bottom status whisper */
@@ -743,7 +875,7 @@
       left: 18px;
       right: 18px;
       bottom: 12px;
-      max-width: 444px;
+      max-width: 672px;
       margin: 0 auto;
       padding: 8px 12px;
       background: var(--ink);
@@ -861,6 +993,15 @@
       <div class="section-head">
         <span class="section-title">印谱标本 · 模版</span>
         <span class="section-meta" id="pkgCountMeta">examples/*</span>
+      </div>
+      <div class="pkg-toolbar">
+        <div class="pkg-filters" id="pkgFilterBar" role="tablist" aria-label="筛选模版分类">
+          <button type="button" class="pkg-filter is-active" data-filter="all">全部</button>
+          <button type="button" class="pkg-filter" data-filter="daily">日常研发</button>
+          <button type="button" class="pkg-filter" data-filter="visual">视觉审美</button>
+          <button type="button" class="pkg-filter" data-filter="eval">含评估集</button>
+        </div>
+        <input type="search" id="pkgSearchInput" class="pkg-search" placeholder="筛选包名或用途…" aria-label="筛选提示词包" />
       </div>
       <ul class="pkg-ledger" id="pkgLedger"></ul>
     </section>
@@ -1293,6 +1434,51 @@
             { type: 'cut', text: '这里好像报错了，你帮我顺便把整个模块重构优化一下，加上 try/catch 别让它崩就行。' },
             { type: 'keep', text: '先最小复现，追到坏数据最初产生处做最小修复，扫同仓同因并验证通过，禁动无关代码。', note: 'Code is truth · 在源头止血，不在下游掩盖' }
           ]
+        },
+        'code-review': {
+          method: '最小噪音审查 · code-review',
+          path: 'examples/code-review/brief.md',
+          evalFoot: 'brief + rubric · 只抓真缺陷，不挑风格刺',
+          segments: [
+            { type: 'cut', text: '帮我看看这段代码写得好不好，给点优化建议，顺便看看命名和注释规范不规范。' },
+            { type: 'keep', text: '只读审查 diff：只查逻辑/竞态/吞错/安全/契约回归四类真问题，标精确文件路径与行号；无阻断项直接放行。', note: '反吹毛求疵 · 15 行内按 P0/P1 结论先行' }
+          ]
+        },
+        'plan-before-code': {
+          method: '方案先对齐 · plan-before-code',
+          path: 'examples/plan-before-code/brief.md',
+          evalFoot: 'brief + rubric · 1 屏对齐，确认后再动手',
+          segments: [
+            { type: 'cut', text: '我想加个新功能，你直接帮我把相关文件全改了吧，看着顺手的地方也一起整理一下。' },
+            { type: 'keep', text: '先读清代码，1 屏列出复用点、精确改动文件清单、1 个关键权衡与验收命令；获确认前严禁改代码。', note: 'Shift left · 先对齐边界再写第一行代码' }
+          ]
+        },
+        'doc-distill': {
+          method: '高密度提炼 · doc-distill',
+          path: 'examples/doc-distill/brief.md',
+          evalFoot: 'brief + rubric · 反水词，20 秒可读完',
+          segments: [
+            { type: 'cut', text: '帮我详细总结一下这份长文档和报错日志，写全面一点，总而言之要突出重点。' },
+            { type: 'keep', text: '1 句结论先行 + 三栏（已核实事实带原数字与错误码 / 关键卡点 / 最多 3 条可执行动作），禁水词与臆测。', note: '保留精确事实锚点 · 不看原文也能拍板' }
+          ]
+        },
+        'refactor-safe': {
+          method: '安全重构 · refactor-safe',
+          path: 'examples/refactor-safe/brief.md',
+          evalFoot: 'brief + rubric · 外部行为零变更',
+          segments: [
+            { type: 'cut', text: '这段代码太乱了，帮我全面重构一下，顺便把架构和接口都升级成更现代的写法。' },
+            { type: 'keep', text: '先锁基线验证，只消重复与深层嵌套；外部行为/签名/错误语义 100% 不变，禁造空壳抽象，改完重跑基线。', note: '结构减法 · 严禁顺手改业务逻辑' }
+          ]
+        },
+        'eval-check': {
+          method: '冷酷验卷 · eval-check',
+          path: 'examples/eval-check/brief.md',
+          evalFoot: 'brief + rubric · 一次只修一个 failure mode',
+          segments: [
+            { type: 'cut', text: '你看看刚才回答得怎么样，是不是有点跑偏？如果不太好帮我全面重写一版。' },
+            { type: 'keep', text: '按 rubric 逐条判 PASS/FAIL 并附原句证据，归类首要 1 个 failure mode，只给 1 条最小修补动作。', note: 'eval 驱动 · 不和稀泥，一次只修一个根因' }
+          ]
         }
       };
 
@@ -1375,17 +1561,72 @@
 
       // Auto-scanned repository packages rack (from server.mjs -> window.__PROMPTC_BOOT__)
       const FALLBACK_PACKAGES = [
-        { id: 'prompt-polish', path: 'examples/prompt-polish/brief.md', title: '日常提示词代写与削薄', summary: '把随手写的一句粗糙需求，按 promptc 原则改写成高密度提示词', files: ['brief.md', 'rubric.md'] },
-        { id: 'ui-deslop', path: 'examples/ui-deslop/brief.md', title: '页面去 AI 味与降噪重构', summary: '业务不动，删蓝紫渐变/套娃卡片/徽章轰炸，联动 design-vault', files: ['brief.md', 'rubric.md'] },
-        { id: 'bug-minimal', path: 'examples/bug-minimal/brief.md', title: '排 Bug 最小复现与根因修复', summary: '先复现再追源头，最小改动修复，禁顺手重构无关代码', files: ['brief.md', 'rubric.md'] },
-        { id: 'cinemagraph', path: 'examples/cinemagraph/brief.md', title: 'シネマグラフ生图模子 v1', summary: '水彩微动静帧模子（v0 3/9 → v1 9/9）', files: ['brief.md', 'system.md', 'contract.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'] },
-        { id: 'designnokoto-reference', path: 'examples/designnokoto-reference/brief.md', title: '日式官网视觉参考检索', summary: '要风格不要规范，参考卡直接进 design-vault', files: ['brief.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'] }
+        { id: 'prompt-polish', path: 'examples/prompt-polish/brief.md', title: '日常提示词代写与削薄', summary: '把随手写的一句粗糙需求，按 promptc 原则改写成高密度提示词', files: ['brief.md', 'rubric.md'], category: 'daily', tier: 'L1', hasEval: false },
+        { id: 'code-review', path: 'examples/code-review/brief.md', title: '最小噪音代码审查', summary: '审查提交、PR 或工作区改动时夹入，只抓真缺陷，不挑风格刺', files: ['brief.md', 'rubric.md'], category: 'daily', tier: 'L1', hasEval: false },
+        { id: 'plan-before-code', path: 'examples/plan-before-code/brief.md', title: '动手前最小方案对齐', summary: '跨文件改动或需求边界还不清时夹入，强制先对齐再写代码', files: ['brief.md', 'rubric.md'], category: 'daily', tier: 'L1', hasEval: false },
+        { id: 'bug-minimal', path: 'examples/bug-minimal/brief.md', title: '排 Bug 最小复现与根因修复', summary: '先复现再追源头，最小改动修复，禁顺手重构无关代码', files: ['brief.md', 'rubric.md'], category: 'daily', tier: 'L1', hasEval: false },
+        { id: 'refactor-safe', path: 'examples/refactor-safe/brief.md', title: '零行为变更安全重构', summary: '整理混乱代码、拆大函数或消重时夹入，锁死外部行为不变', files: ['brief.md', 'rubric.md'], category: 'daily', tier: 'L1', hasEval: false },
+        { id: 'doc-distill', path: 'examples/doc-distill/brief.md', title: '长文与日志高密度提炼', summary: '丢进长文档、源码调研或大段报错日志时夹入，反水词、结论先行', files: ['brief.md', 'rubric.md'], category: 'daily', tier: 'L1', hasEval: false },
+        { id: 'eval-check', path: 'examples/eval-check/brief.md', title: '按 Rubric 严审上一轮输出', summary: '怀疑刚才 AI 输出跑偏、偷懒或漏项时夹入，对照标准逐条打分找错', files: ['brief.md', 'rubric.md'], category: 'daily', tier: 'L1', hasEval: false },
+        { id: 'ui-deslop', path: 'examples/ui-deslop/brief.md', title: '页面去 AI 味与降噪重构', summary: '业务不动，删蓝紫渐变/套娃卡片/徽章轰炸，联动 design-vault', files: ['brief.md', 'rubric.md'], category: 'visual', tier: 'L1', hasEval: false },
+        { id: 'cinemagraph', path: 'examples/cinemagraph/brief.md', title: 'シネマグラフ生图模子 v1', summary: '水彩微动静帧模子（v0 3/9 → v1 9/9）', files: ['brief.md', 'system.md', 'contract.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'], category: 'visual', tier: 'L3', hasEval: true },
+        { id: 'designnokoto-reference', path: 'examples/designnokoto-reference/brief.md', title: '日式官网视觉参考检索', summary: '要风格不要规范，参考卡直接进 design-vault', files: ['brief.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'], category: 'visual', tier: 'L2', hasEval: true }
       ];
 
       const PACKAGES = ((Array.isArray(BOOT.packages) && BOOT.packages.length > 0) ? BOOT.packages : FALLBACK_PACKAGES)
-        .filter((p) => !['carte-blanche', 'thinking-models', 'beautiful-default'].includes(p.id));
+        .filter((p) => !['carte-blanche', 'thinking-models', 'beautiful-default'].includes(p.id))
+        .map((p) => {
+          const files = p.files || [];
+          const hasEval = typeof p.hasEval === 'boolean' ? p.hasEval : files.includes('evals.yaml');
+          const tier = p.tier || (hasEval && files.includes('system.md') ? 'L3' : (hasEval ? 'L2' : 'L1'));
+          const category = p.category || (['ui-deslop', 'cinemagraph', 'designnokoto-reference'].includes(p.id) ? 'visual' : 'daily');
+          return { ...p, files, hasEval, tier, category };
+        });
       const pkgLedger = document.getElementById('pkgLedger');
       const pkgCountMeta = document.getElementById('pkgCountMeta');
+      const pkgFilterBar = document.getElementById('pkgFilterBar');
+      const pkgSearchInput = document.getElementById('pkgSearchInput');
+      let activePkgFilter = 'all';
+      let pkgQuery = '';
+      let expandedPkgId = null;
+
+      pkgFilterBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pkg-filter');
+        if (!btn) return;
+        activePkgFilter = btn.dataset.filter || 'all';
+        pkgFilterBar.querySelectorAll('.pkg-filter').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.filter === activePkgFilter);
+        });
+        renderPackages();
+      });
+
+      pkgSearchInput.addEventListener('input', (e) => {
+        pkgQuery = (e.target.value || '').trim().toLowerCase();
+        renderPackages();
+      });
+
+      async function copyText(text, label) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            whisper(`已复制正文 · ${label}`);
+            return;
+          }
+        } catch {}
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          whisper(`已复制正文 · ${label}`);
+        } catch {
+          whisper('当前环境限制剪贴板，请直接选中正文复制');
+        }
+        document.body.removeChild(ta);
+      }
 
       async function togglePinPackage(pkg) {
         const pinKey = `pkg:${pkg.id}`;
@@ -1427,22 +1668,55 @@
       }
 
       function renderPackages() {
-        pkgCountMeta.textContent = `${PACKAGES.length} 个包 · 自动扫描`;
+        const visible = PACKAGES.filter((pkg) => {
+          if (activePkgFilter === 'daily' && pkg.category !== 'daily') return false;
+          if (activePkgFilter === 'visual' && pkg.category !== 'visual') return false;
+          if (activePkgFilter === 'eval' && !pkg.hasEval) return false;
+          if (pkgQuery) {
+            const hay = `${pkg.id} ${pkg.title || ''} ${pkg.summary || ''}`.toLowerCase();
+            if (!hay.includes(pkgQuery)) return false;
+          }
+          return true;
+        });
+
+        pkgCountMeta.textContent = visible.length === PACKAGES.length
+          ? `${PACKAGES.length} 个包 · 自动扫描`
+          : `${visible.length} / ${PACKAGES.length} 个包`;
         pkgLedger.innerHTML = '';
-        for (const pkg of PACKAGES) {
+
+        if (visible.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'pkg-item';
+          empty.style.padding = '16px 2px';
+          empty.style.color = 'var(--ink-faint)';
+          empty.style.fontSize = '12.5px';
+          empty.textContent = '没有匹配的提示词包，清空筛选词试试。';
+          pkgLedger.appendChild(empty);
+          return;
+        }
+
+        for (const pkg of visible) {
           const li = document.createElement('li');
-          li.className = 'pkg-row';
+          li.className = 'pkg-item';
+
+          const row = document.createElement('div');
+          row.className = 'pkg-row';
 
           const trigger = document.createElement('button');
           trigger.type = 'button';
           trigger.className = 'pkg-trigger';
+          const tierLabel = pkg.tier === 'L3' ? 'L3 完整包' : (pkg.tier === 'L2' ? 'L2 含评估' : 'L1 瘦包');
           trigger.innerHTML = `
             <div class="pkg-head">
               <span class="pkg-name">${pkg.id}</span>
-              <span class="pkg-files">${(pkg.files || []).length} 文件</span>
+              <span class="pkg-files">${tierLabel} · ${(pkg.files || []).length} 文件</span>
             </div>
             <div class="pkg-desc">${pkg.summary || pkg.title}</div>
           `;
+          const makeDispatchPrompt = () => (pkg.id === 'prompt-polish'
+            ? `请读取并套用 prompt-compiler/${pkg.path}，把我当前对话里的粗糙想法按 promptc 原则改写成可直接粘贴的高密度提示词；如果我还没给毛坯，直接让我丢一句大白话即可。`
+            : `请读取并直接按 prompt-compiler/${pkg.path} 的规范，对当前对话里的目标执行操作。`);
+
           trigger.addEventListener('click', () => {
             const preset = PROOF_PRESETS[pkg.id] || {
               method: `包 · ${pkg.id}`,
@@ -1453,11 +1727,23 @@
                 { type: 'keep', text: pkg.summary || pkg.title, note: `来自 ${pkg.path}` }
               ]
             };
-            const promptText = pkg.id === 'prompt-polish'
-              ? `请读取并套用 prompt-compiler/${pkg.path}，把我当前对话里的粗糙想法按 promptc 原则改写成可直接粘贴的高密度提示词；如果我还没给毛坯，直接让我丢一句大白话即可。`
-              : `请读取并直接按 prompt-compiler/${pkg.path} 的规范，对当前对话里的目标执行操作。`;
-            setProof(preset, 1, { text: promptText, label: pkg.id });
+            setProof(preset, 1, { text: makeDispatchPrompt(), label: pkg.id });
             whisper(`已在压印区预览 · ${pkg.id}（点右上印章落版或点「投递 →」发出）`);
+          });
+
+          const actions = document.createElement('div');
+          actions.className = 'pkg-actions';
+
+          const isOpen = expandedPkgId === pkg.id;
+          const previewBtn = document.createElement('button');
+          previewBtn.type = 'button';
+          previewBtn.className = 'pkg-preview-btn' + (isOpen ? ' is-open' : '');
+          previewBtn.textContent = isOpen ? '收起' : '正文';
+          previewBtn.title = `原地展开查看 ${pkg.path} 原文`;
+          previewBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            expandedPkgId = isOpen ? null : pkg.id;
+            renderPackages();
           });
 
           const pinBtn = document.createElement('button');
@@ -1471,8 +1757,56 @@
             togglePinPackage(pkg);
           });
 
-          li.appendChild(trigger);
-          li.appendChild(pinBtn);
+          actions.appendChild(previewBtn);
+          actions.appendChild(pinBtn);
+          row.appendChild(trigger);
+          row.appendChild(actions);
+          li.appendChild(row);
+
+          if (isOpen) {
+            const drawer = document.createElement('div');
+            drawer.className = 'pkg-drawer';
+
+            const pre = document.createElement('pre');
+            pre.className = 'pkg-drawer-pre';
+            pre.textContent = pkg.briefSnippet || `（静态预览模式未注入全文，请通过 MCP 面板加载或直接查看 ${pkg.path}）`;
+
+            const foot = document.createElement('div');
+            foot.className = 'pkg-drawer-foot';
+
+            const pathSpan = document.createElement('span');
+            pathSpan.textContent = `${pkg.path} · ${(pkg.files || []).join(', ')}`;
+
+            const btns = document.createElement('div');
+            btns.className = 'pkg-drawer-btns';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'pkg-preview-btn';
+            copyBtn.textContent = '复制全文';
+            copyBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              copyText(pkg.briefSnippet || pkg.summary || pkg.title, pkg.id);
+            });
+
+            const sendBtn = document.createElement('button');
+            sendBtn.type = 'button';
+            sendBtn.className = 'press-send';
+            sendBtn.textContent = '投递 →';
+            sendBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              dispatchPrompt(makeDispatchPrompt(), { label: pkg.id });
+            });
+
+            btns.appendChild(copyBtn);
+            btns.appendChild(sendBtn);
+            foot.appendChild(pathSpan);
+            foot.appendChild(btns);
+            drawer.appendChild(pre);
+            drawer.appendChild(foot);
+            li.appendChild(drawer);
+          }
+
           pkgLedger.appendChild(li);
         }
       }

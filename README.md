@@ -10,26 +10,43 @@
 
 ## 结构
 
-- plugin.json / mcp_config.json / mcp/ — 插件清单与零依赖侧栏面板（MCP App `画布与透镜`）：在侧边栏 `+` 菜单常驻空白试纸、活字压印进程、自动扫盘的印谱标本与十八透镜册页，点按预览落版或夹入输入框（配套的 Antigravity 右缘可收缩悬浮侧笺《印谱》位于 `zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`）
+- plugin.json / mcp_config.json / mcp/ — 插件清单与零依赖侧栏面板（MCP App `画布与透镜`）：在侧边栏 `+` 菜单常驻空白试纸、活字压印进程、自动扫盘的印谱标本与十八透镜册页，支持分类筛选、原地展开正文/复制、预览落版或夹入输入框（配套的 Antigravity 右缘可收缩悬浮侧笺《印谱》位于 `zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`）
+- scripts/promptc.mjs — 零依赖本地 CLI 工具：`list`（清单与成熟度）、`lint`（包格式与硬/软约束校验）、`init <name> [--full]`（一键生成 2/6 文件骨架）、`proof`（写入 `.proof-state.json` 驱动侧栏活字压印区）
 - docs/design.md — 项目设计：定位、输出包格式、迭代闭环、分期
 - docs/how-to-write-prompts.md — 方法来源：Anthropic《The prompting playbook》视频整理；通用提示词方法，设计/手感类任务先看开头「适用边界」
 - skills/compile-prompts/ — 核心 skill：把粗糙意图或翻车记录编译成可迭代提示词包
 - skills/carte-blanche/ — 零输入斜杠入口 `/carte-blanche`：自动感知当前对话上下文（接手当前话题 / 二轮换介质破套路 / 空白盲创）
 - skills/thinking-models/ — 零输入斜杠入口 `/thinking-models`：自动诊断当前对话卡点，从 18 个经典思维模型中挑 1-2 把刀直接切入
-- examples/cinemagraph/ — 第一个真实案例：シネマグラフ生图模子
-  - v0 补丁未合并被 eval 抓出（3/9），v1 合并后 9/9，静帧出图过 rubric
-  - v2 动效部分编译自原作者 @shironagasu_ai 公开手法
-- examples/designnokoto-reference/ — 第二个案例：日式官网视觉参考检索
-  - brief + evals + rubric + 实施提示词；要风格不要规范，参考卡直接进 design-vault
-- examples/beautiful-default/ — 单文件小包：「用你觉得最美的方式做」
-  - 放权提示词 + 带边界写法 + 适用边界；规划用强模型、执行用中等模型
-- examples/prompt-polish/ — 日常提示词代写与削薄：把随手写的一句粗糙需求改写成「目标 + 硬边界 + 事实锚点 + 验收标准」
-- examples/ui-deslop/ — 页面去 AI 味与降噪重构：业务不动，砍掉渐变/套娃/徽章噪点（联动 `design-vault`）
-- examples/bug-minimal/ — 排 Bug 最小复现与根因修复：先复现再追源头，禁吞错、禁顺手重构无关代码
-- examples/carte-blanche/ — 单文件小包：「用你觉得最美的方式，做任何你想做的东西」
-  - 零约束盲创（中英双语）+ 审美盲测 / 二轮破套路 / 野生标本反哺玩法
-- examples/thinking-models/ — 思维模型透镜包：18 个切换思考模式的经典 Prompt（编译自 @xulijian1994）
-  - brief（5 类症状速查 + 中英术语对照 + 5 组双模型组合）+ rubric（禁背百科定义、强制绑定当前对象落具体动作）
+- examples/cinemagraph/ — 完整案例（L3）：シネマグラフ生图模子（v0 3/9 → v1 9/9，含 v2 动效）
+- examples/designnokoto-reference/ — 完整案例（L2）：日式官网视觉参考检索（要风格不要规范，参考卡直接进 design-vault）
+- examples/beautiful-default/ — 单文件小包：「用你觉得最美的方式做」（人定题、模型定美感）
+- examples/prompt-polish/ — 日常包：提示词代写与削薄（把粗糙需求改写成「目标 + 硬边界 + 事实锚点 + 验收标准」）
+- examples/code-review/ — 日常包：最小噪音代码审查（只抓逻辑/吞错/安全/回归四类真问题，禁挑风格刺）
+- examples/plan-before-code/ — 日常包：动手前最小方案对齐（先读清代码 1 屏对齐边界与验收，确认后再改）
+- examples/bug-minimal/ — 日常包：排 Bug 最小复现与根因修复（先复现再追源头，禁吞错、禁顺手重构无关代码）
+- examples/refactor-safe/ — 日常包：零行为变更安全重构（先锁基线验证，只做结构减法，禁改业务逻辑）
+- examples/doc-distill/ — 日常包：长文与日志高密度提炼（1 句结论先行 + 三栏事实/卡点/动作，反水词）
+- examples/eval-check/ — 日常包：按 Rubric 严审上一轮输出（逐条 PASS/FAIL 判卷，一次只修 1 个 failure mode）
+- examples/ui-deslop/ — 视觉包：页面去 AI 味与降噪重构（业务不动，砍掉渐变/套娃/徽章噪点，联动 `design-vault`）
+- examples/carte-blanche/ — 单文件小包：「用你觉得最美的方式，做任何你想做的东西」（零约束盲创）
+- examples/thinking-models/ — 思维模型透镜包：18 个切换思考模式的经典 Prompt（5 类症状速查 + 5 组双模型组合）
+
+## 双面板协作：MCP 面板《画布与透镜》与右缘侧笺《印谱》
+
+1. **MCP App《画布与透镜》（`mcp/atelier.html` + `mcp/server.mjs`）**
+   - 三个分区：**画布**（`/carte-blanche` 空白试纸与后台新开）、**模版 · 压印**（活字压印进程 + 自动扫盘的印谱标本，支持分类筛选/搜索/展开正文与复制）、**十八透镜**（自动诊脉与 18 个经典思维模型）。
+   - **「夹入」vs「投递」**：点「夹入」（变「已夹」）通过 MCP `updateModelContext` 静默把提示词包正文附着到你下一句消息的上下文里，**输入框不会显示明文**，但模型会收到；点「投递 →」则会直接向当前对话发出指令。
+2. **右缘悬浮侧笺《印谱》（Antigravity 主题补丁扩展）**
+   - 位于 `zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`，常驻窗口右侧边缘的朱红小印章「印谱」挂耳，不占侧栏空间，随时拉出快速调用。
+
+## 本地 CLI 工具链（零依赖）
+
+```powershell
+node scripts/promptc.mjs list
+node scripts/promptc.mjs lint
+node scripts/promptc.mjs init my-pack          # 默认生成 brief.md + rubric.md；加 --full 生成 6 件套
+node scripts/promptc.mjs proof --cut "旧毛坯" --keep "瘦版定稿" --note "删去空泛修饰"
+```
 
 ## 一键免输提示词（装为全局插件）
 

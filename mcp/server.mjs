@@ -12,6 +12,15 @@ const EXAMPLES_DIR = path.join(REPO_ROOT, 'examples');
 const PROOF_STATE_PATH = path.join(REPO_ROOT, '.proof-state.json');
 
 const KNOWN_PKG_FILES = ['brief.md', 'system.md', 'contract.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md', 'motion.md', 'implement-prompt.md'];
+const VISUAL_PKG_IDS = new Set(['ui-deslop', 'cinemagraph', 'designnokoto-reference', 'carte-blanche', 'beautiful-default']);
+
+function classifyPackage(id, files) {
+  const hasEval = files.includes('evals.yaml');
+  const hasFull = hasEval && files.includes('system.md') && files.includes('contract.md');
+  const tier = hasFull ? 'L3' : (hasEval ? 'L2' : 'L1');
+  const category = VISUAL_PKG_IDS.has(id) ? 'visual' : 'daily';
+  return { category, tier, hasEval };
+}
 
 function scanPackages() {
   const packages = [];
@@ -32,14 +41,18 @@ function scanPackages() {
         if (h1) title = h1.replace(/^#\s+/, '');
         const bodyLines = lines.filter((l) => l && !l.startsWith('#') && !l.startsWith('```') && !l.startsWith('---'));
         summary = (bodyLines[0] || '').slice(0, 90);
-        briefSnippet = raw.slice(0, 1400);
+        briefSnippet = raw.slice(0, 2200);
       }
+      const meta = classifyPackage(entry.name, files);
       packages.push({
         id: entry.name,
         path: `examples/${entry.name}/brief.md`,
         title,
         summary,
         files,
+        category: meta.category,
+        tier: meta.tier,
+        hasEval: meta.hasEval,
         briefSnippet
       });
     }
