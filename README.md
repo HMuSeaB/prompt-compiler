@@ -18,6 +18,8 @@
   - v2 动效部分编译自原作者 @shironagasu_ai 公开手法
 - examples/designnokoto-reference/ — 第二个案例：日式官网视觉参考检索
   - brief + evals + rubric + 实施提示词；要风格不要规范，参考卡直接进 design-vault
+- examples/beautiful-default/ — 单文件小包：「用你觉得最美的方式做」
+  - 放权提示词 + 带边界写法 + 适用边界；规划用强模型、执行用中等模型
 
 ## 提示词包格式
 
