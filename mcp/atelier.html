@@ -439,6 +439,50 @@
       font-weight: 500;
     }
 
+    /* Top-level compact view switcher (keeps side pane within 1 viewport) */
+    .view-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-top: 12px;
+      padding: 3px;
+      background: var(--wash);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+    }
+
+    .view-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .view-btn:hover {
+      color: var(--ink);
+    }
+
+    .view-btn.is-active {
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.is-active {
+      display: block;
+    }
+
     /* Live Letterpress Proof Process (Zero-Token Side-Pane Renderer) */
     .section-head {
       display: flex;
@@ -731,6 +775,13 @@
       <button type="button" id="themeBtn" class="paper-switch" title="切换白昼棉纸 / 夜色乌金纸">纸色</button>
     </header>
 
+    <nav class="view-nav" id="viewNav" aria-label="功能分区">
+      <button type="button" class="view-btn is-active" data-view="canvas">画布</button>
+      <button type="button" class="view-btn" data-view="press">模版 · 压印</button>
+      <button type="button" class="view-btn" data-view="lenses">十八透镜</button>
+    </nav>
+
+    <div class="view-panel is-active" data-panel="canvas">
     <section class="proof-wrap" aria-label="空白试纸">
       <button type="button" id="carteBtn" class="proof-stage">
         <span class="crop tl"></span>
@@ -760,16 +811,18 @@
         </button>
       </div>
     </section>
+    </div>
 
+    <div class="view-panel" data-panel="press">
     <section aria-label="活字压印进程">
-      <div class="section-head">
+      <div class="section-head" style="margin-top: 12px;">
         <span class="section-title">活字压印进程 · 编译器</span>
-        <span class="section-meta" id="pressMethodMeta">点按任意方法实时预览</span>
+        <span class="section-meta" id="pressMethodMeta">点按下方模版预览</span>
       </div>
 
       <div id="pressBox" class="press-box" data-stage="1">
         <div class="press-top">
-          <span id="pressPath" class="press-path">examples/cinemagraph/brief.md</span>
+          <span id="pressPath" class="press-path">examples/prompt-polish/brief.md</span>
           <span id="pressStageTag" class="press-stage-tag">02 · 剥离</span>
         </div>
         <div class="press-grid">
@@ -811,8 +864,10 @@
       </div>
       <ul class="pkg-ledger" id="pkgLedger"></ul>
     </section>
+    </div>
 
-    <button type="button" id="autoLensBtn" class="auto-lens">
+    <div class="view-panel" data-panel="lenses">
+    <button type="button" id="autoLensBtn" class="auto-lens" style="margin-top: 12px;">
       <span>
         <span class="auto-lens-title">自动诊脉 · 十八透镜</span>
         <span class="auto-lens-desc">不翻表，由模型按当前对话症结自选 1–2 把刀切入</span>
@@ -822,6 +877,7 @@
 
     <nav class="tabs" id="tabBar" aria-label="按症候筛选透镜"></nav>
     <ul class="ledger" id="ledger"></ul>
+    </div>
   </main>
 
   <div id="toast" class="whisper-toast" role="status" aria-live="polite"></div>
@@ -1557,6 +1613,29 @@
         applyTheme(cur === 'dark' ? 'light' : 'dark');
       });
 
+      // Top-level 3-view switcher (画布 / 模版·压印 / 十八透镜)
+      let activeView = 'press';
+      try {
+        const savedView = localStorage.getItem('promptc_atelier_view');
+        if (savedView === 'canvas' || savedView === 'press' || savedView === 'lenses') activeView = savedView;
+      } catch {}
+
+      function setView(v) {
+        activeView = v;
+        try { localStorage.setItem('promptc_atelier_view', v); } catch {}
+        document.querySelectorAll('#viewNav .view-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-view') === v);
+        });
+        document.querySelectorAll('.view-panel').forEach((p) => {
+          p.classList.toggle('is-active', p.getAttribute('data-panel') === v);
+        });
+      }
+
+      document.querySelectorAll('#viewNav .view-btn').forEach((b) => {
+        b.addEventListener('click', () => setView(b.getAttribute('data-view')));
+      });
+
+      setView(activeView);
       renderPress();
       renderPackages();
       renderTabs();
