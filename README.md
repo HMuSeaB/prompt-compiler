@@ -10,9 +10,12 @@
 
 ## 结构
 
+- plugin.json — 插件清单：装入客户端后提供面板一键按钮（`suggestedPrompts`）并自动挂载全部 `/` 斜杠技能
 - docs/design.md — 项目设计：定位、输出包格式、迭代闭环、分期
 - docs/how-to-write-prompts.md — 方法来源：Anthropic《The prompting playbook》视频整理；通用提示词方法，设计/手感类任务先看开头「适用边界」
-- skills/compile-prompts/ — 可安装的 skill 本体
+- skills/compile-prompts/ — 核心 skill：把粗糙意图或翻车记录编译成可迭代提示词包
+- skills/carte-blanche/ — 零输入斜杠入口 `/carte-blanche`：自动感知当前对话上下文（接手当前话题 / 二轮换介质破套路 / 空白盲创）
+- skills/thinking-models/ — 零输入斜杠入口 `/thinking-models`：自动诊断当前对话卡点，从 18 个经典思维模型中挑 1-2 把刀直接切入
 - examples/cinemagraph/ — 第一个真实案例：シネマグラフ生图模子
   - v0 补丁未合并被 eval 抓出（3/9），v1 合并后 9/9，静帧出图过 rubric
   - v2 动效部分编译自原作者 @shironagasu_ai 公开手法
@@ -22,6 +25,16 @@
   - 放权提示词 + 带边界写法 + 适用边界；规划用强模型、执行用中等模型
 - examples/carte-blanche/ — 单文件小包：「用你觉得最美的方式，做任何你想做的东西」
   - 零约束盲创（中英双语）+ 审美盲测 / 二轮破套路 / 野生标本反哺玩法
+- examples/thinking-models/ — 思维模型透镜包：18 个切换思考模式的经典 Prompt（编译自 @xulijian1994）
+  - brief（5 类症状速查 + 中英术语对照 + 5 组双模型组合）+ rubric（禁背百科定义、强制绑定当前对象落具体动作）
+
+## 一键免输提示词（装为全局插件）
+
+把本仓库联接到客户端插件目录后，在任意对话输入框敲 `/` 点选 `/carte-blanche` 或 `/thinking-models`（或点插件卡片上的按钮），无需再打字，模型会自动读取当前对话上下文匹配执行：
+
+```powershell
+New-Item -ItemType Junction -Path "$HOME\.gemini\config\plugins\promptc" -Target "<本仓库绝对路径>"
+```
 
 ## 提示词包格式
 

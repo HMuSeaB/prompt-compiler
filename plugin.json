@@ -1,0 +1,11 @@
+{
+  "name": "promptc",
+  "displayName": "promptc · 提示词编译器与创作透镜",
+  "version": "0.3.0",
+  "description": "可迭代提示词包编译器（compile-prompts），附带一键匹配当前对话的自由创作（/carte-blanche）与 18 个经典思维模型自动透镜（/thinking-models）。",
+  "suggestedPrompts": [
+    "/carte-blanche",
+    "/thinking-models",
+    "用你觉得最美的方式，做任何你想做的东西。"
+  ]
+}
