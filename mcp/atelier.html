@@ -1182,6 +1182,33 @@
             { type: 'cut', text: '把每次踩坑的禁止事项越堆越长，写成一段 2000 字的大泥球提示词，靠感觉祈祷模型听话。' },
             { type: 'keep', text: '拆成 brief / system / contract / evals / rubric / CHANGELOG 六件套；补丁合并进模板并删旧矛盾，一次只修一个 failure mode。', note: 'Shift left · eval 先行，人只留在批准那一步' }
           ]
+        },
+        'prompt-polish': {
+          method: '日常代写 · prompt-polish',
+          path: 'examples/prompt-polish/brief.md',
+          evalFoot: '把随手写的一句毛坯，削薄成目标 + 硬边界 + 验收锚点',
+          segments: [
+            { type: 'cut', text: '你是一个资深专家，请认真仔细地帮我做一个非常惊艳大气、没有 bug、用户体验拉满的东西，注意不要偷懒也不要敷衍。' },
+            { type: 'keep', text: '只留四根承重柱：唯一目标 + 最多 3 条硬边界 + 事实/文件锚点 + 一句话验收标准；其余细节明确放权。', note: 'First principles · 删掉空话与长禁令，把算力留给真问题' }
+          ]
+        },
+        'ui-deslop': {
+          method: '去 AI 味 · ui-deslop',
+          path: 'examples/ui-deslop/brief.md',
+          evalFoot: '联动 design-vault · 业务不动，只砍渐变/套娃/徽章噪点',
+          segments: [
+            { type: 'cut', text: '帮我把页面改得更有科技感和高级感，加点玻璃拟态、炫酷渐变按钮、动态统计卡片和精致小图标。' },
+            { type: 'keep', text: '业务逻辑与接口完全不动；撤掉蓝紫渐变、套娃卡片与徽章轰炸，只留 1 套克制底色 + 1 个主强调色 + 细线层级。', note: 'First principles · 减法先于装饰，焦点自然浮出' }
+          ]
+        },
+        'bug-minimal': {
+          method: '最小排障 · bug-minimal',
+          path: 'examples/bug-minimal/brief.md',
+          evalFoot: '先复现再追源头 · 禁吞错、禁顺手重构无关代码',
+          segments: [
+            { type: 'cut', text: '这里好像报错了，你帮我顺便把整个模块重构优化一下，加上 try/catch 别让它崩就行。' },
+            { type: 'keep', text: '先最小复现，追到坏数据最初产生处做最小修复，扫同仓同因并验证通过，禁动无关代码。', note: 'Code is truth · 在源头止血，不在下游掩盖' }
+          ]
         }
       };
 
@@ -1251,11 +1278,11 @@
 
       // Auto-scanned repository packages rack (from server.mjs -> window.__PROMPTC_BOOT__)
       const FALLBACK_PACKAGES = [
+        { id: 'prompt-polish', path: 'examples/prompt-polish/brief.md', title: '日常提示词代写与削薄', summary: '把随手写的一句粗糙需求，按 promptc 原则改写成高密度提示词', files: ['brief.md', 'rubric.md'] },
+        { id: 'ui-deslop', path: 'examples/ui-deslop/brief.md', title: '页面去 AI 味与降噪重构', summary: '业务不动，删蓝紫渐变/套娃卡片/徽章轰炸，联动 design-vault', files: ['brief.md', 'rubric.md'] },
+        { id: 'bug-minimal', path: 'examples/bug-minimal/brief.md', title: '排 Bug 最小复现与根因修复', summary: '先复现再追源头，最小改动修复，禁顺手重构无关代码', files: ['brief.md', 'rubric.md'] },
         { id: 'cinemagraph', path: 'examples/cinemagraph/brief.md', title: 'シネマグラフ生图模子 v1', summary: '水彩微动静帧模子（v0 3/9 → v1 9/9）', files: ['brief.md', 'system.md', 'contract.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'] },
-        { id: 'designnokoto-reference', path: 'examples/designnokoto-reference/brief.md', title: '日式官网视觉参考检索', summary: '要风格不要规范，参考卡直接进 design-vault', files: ['brief.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'] },
-        { id: 'beautiful-default', path: 'examples/beautiful-default/brief.md', title: '最美默认提示词', summary: '人定题目、模型定美感：放权 + 带边界 + 分工', files: ['brief.md'] },
-        { id: 'carte-blanche', path: 'examples/carte-blanche/brief.md', title: '空白画布 · carte-blanche', summary: '零约束盲创（中英双语）与二轮破套路', files: ['brief.md'] },
-        { id: 'thinking-models', path: 'examples/thinking-models/brief.md', title: '经典思维模型透镜', summary: '18 个思维模型 + 5 组双刀组合', files: ['brief.md', 'rubric.md'] }
+        { id: 'designnokoto-reference', path: 'examples/designnokoto-reference/brief.md', title: '日式官网视觉参考检索', summary: '要风格不要规范，参考卡直接进 design-vault', files: ['brief.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'] }
       ];
 
       const PACKAGES = ((Array.isArray(BOOT.packages) && BOOT.packages.length > 0) ? BOOT.packages : FALLBACK_PACKAGES)
