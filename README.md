@@ -10,7 +10,7 @@
 
 ## 结构
 
-- plugin.json / mcp_config.json / mcp/ — 插件清单与零依赖侧栏面板（MCP App `画布与透镜`）：在侧边栏 `+` 菜单常驻空白试纸与十八透镜册页，点按即投递至当前对话或后台新开盲盒
+- plugin.json / mcp_config.json / mcp/ — 插件清单与零依赖侧栏面板（MCP App `画布与透镜`）：在侧边栏 `+` 菜单常驻空白试纸、活字压印进程、自动扫盘的印谱标本与十八透镜册页，点按预览落版或夹入输入框（配套的 Antigravity 右缘可收缩悬浮侧笺《印谱》位于 `zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`）
 - docs/design.md — 项目设计：定位、输出包格式、迭代闭环、分期
 - docs/how-to-write-prompts.md — 方法来源：Anthropic《The prompting playbook》视频整理；通用提示词方法，设计/手感类任务先看开头「适用边界」
 - skills/compile-prompts/ — 核心 skill：把粗糙意图或翻车记录编译成可迭代提示词包
@@ -23,6 +23,9 @@
   - brief + evals + rubric + 实施提示词；要风格不要规范，参考卡直接进 design-vault
 - examples/beautiful-default/ — 单文件小包：「用你觉得最美的方式做」
   - 放权提示词 + 带边界写法 + 适用边界；规划用强模型、执行用中等模型
+- examples/prompt-polish/ — 日常提示词代写与削薄：把随手写的一句粗糙需求改写成「目标 + 硬边界 + 事实锚点 + 验收标准」
+- examples/ui-deslop/ — 页面去 AI 味与降噪重构：业务不动，砍掉渐变/套娃/徽章噪点（联动 `design-vault`）
+- examples/bug-minimal/ — 排 Bug 最小复现与根因修复：先复现再追源头，禁吞错、禁顺手重构无关代码
 - examples/carte-blanche/ — 单文件小包：「用你觉得最美的方式，做任何你想做的东西」
   - 零约束盲创（中英双语）+ 审美盲测 / 二轮破套路 / 野生标本反哺玩法
 - examples/thinking-models/ — 思维模型透镜包：18 个切换思考模式的经典 Prompt（编译自 @xulijian1994）
