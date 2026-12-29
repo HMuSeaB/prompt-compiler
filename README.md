@@ -42,10 +42,9 @@ New-Item -ItemType Junction -Path "$HOME\.gemini\config\plugins\promptc" -Target
 contract.md（变量与输出契约）/ evals.yaml（control、edge、boundary、held-out）/
 rubric.md（硬软约束）/ CHANGELOG.md（每版改动理由）。
 
-小包可以只带用得到的文件：`examples/designnokoto-reference/` 没有 system.md /
-contract.md，多了 `implement-prompt.md`（把包落到具体仓库的执行提示词），其余同上。
-
 ## 平台
 
 GitHub 之外另有自有平台镜像（Space），仓库不可用时包仍可浏览与下载。
 平台地址见仓库 About。
+
+方法底座见 [docs/three-lines.md](docs/three-lines.md)：Code is truth. Shift left. First principles.
