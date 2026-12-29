@@ -1,7 +1,6 @@
 # 提示词编译器（promptc）项目设计
 
-状态：v0.2，2026-12-27。MVP 已跑通两个案例（cinemagraph、designnokoto-reference），
-项目名 promptc / skill 名 compile-prompts 沿用。
+状态：v0.4，2026-12-29。已从 MVP 演进为「compile-prompts 核心 skill + 13 个分层提示词包 + 零依赖 CLI 工具链 + 双面板交互入口（MCP App《画布与透镜》与右缘侧笺《印谱》）」。项目名 promptc / skill 名 compile-prompts 沿用。
 
 ## 一句话定义
 
@@ -99,6 +98,30 @@
 - 对分类、抽取、排班这类能写 metric 的任务，接 GEPA 做自动变体进化，
   人仍批准合入。主观任务永不进自动档。
 
+## 交互入口与本地工具链（v0.4 现状）
+
+### 1. 双面板协作架构
+
+- **MCP App《画布与透镜》（`mcp/server.mjs` + `mcp/atelier.html`）**：
+  - 零外部依赖，通过 `resources/read` 注入 `window.__PROMPTC_BOOT__` 自动扫描 `examples/*` 包目录与 `.proof-state.json`；
+  - 三个分区：**画布**（`/carte-blanche` 空白试纸与后台新开）、**模版 · 压印**（活字压印进程 + 分类筛选/搜索/正文展开复制）、**十八透镜**（`/thinking-models` 自动诊脉与 18 思维模型）；
+  - 两种触发语义：**「夹入」**走 MCP `updateModelContext`，把提示词包静默附着到下一句用户消息上下文（输入框不显明文，但模型可见）；**「投递 →」**直接向当前对话发送指令。
+- **右缘悬浮侧笺《印谱》**：
+  - 作为 Antigravity 主题补丁扩展（`zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`）常驻窗口右缘，提供不占侧栏空间的快捷唤出入口，与 MCP 面板互补。
+
+### 2. 包库成熟度分层（`examples/*`）
+
+- **L1 瘦包**（`brief.md` + 可选 `rubric.md`）：覆盖高频日常研发与视觉降噪（`prompt-polish`、`code-review`、`plan-before-code`、`bug-minimal`、`refactor-safe`、`doc-distill`、`eval-check`、`ui-deslop`、`beautiful-default`、`carte-blanche`、`thinking-models`）。
+- **L2 含评估**（补齐 `evals.yaml` + `CHANGELOG.md`）：如 `designnokoto-reference`。
+- **L3 完整包**（全 6 件套）：如 `cinemagraph`（v0 3/9 → v1 9/9）。
+
+### 3. 零依赖本地 CLI（`scripts/promptc.mjs`）
+
+- `list`：按成熟度（L1/L2/L3）列出全部提示词包与摘要；
+- `lint`：静态校验所有包的 `brief.md` 标题/正文、`rubric.md` 硬软约束拆分与 `evals.yaml` 有效性；
+- `init <name> [--full]`：一键生成 2 件套瘦包或 6 件套完整包骨架；
+- `proof --cut ... --keep ...`：写入 `.proof-state.json` 驱动侧栏活字压印区实时预览（`--reset` 恢复默认预设）。
+
 ## 与现有资产的关系
 
 - write_lean_local_agent_briefs：规则来源，brief.md 的写法以它为准。
@@ -114,9 +137,10 @@
 - 包太重没人用：默认交付只推 brief.md，其余文件是依据和存档，不强迫全读。
 - 不碰密钥：提示词包里不写 token、cookie、账号信息，变量用占位符。
 
-## 已拍板（2026-12-27）
+## 已拍板（2026-12-27 / 2026-12-29）
 
 1. MVP 案例：先 cinemagraph，再 designnokoto-reference（设计类走瘦简报 + 风格卡，
    不搭独立管线）。
 2. 名字：项目 promptc，skill compile-prompts。
 3. 第一期 eval：纯手动对照，暂不接 promptfoo；接入前先审计。
+4. 2026-12-29 升级：保留零依赖原则，补齐 5 个高频日常研发瘦包、本地 CLI（`scripts/promptc.mjs`），并将 MCP App《画布与透镜》放宽至 720px，支持分类筛选、搜索与正文展开复制。
