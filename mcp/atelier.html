@@ -594,6 +594,31 @@
       display: inline-block;
     }
 
+    .press-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .press-send {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--seal);
+      color: var(--seal);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .press-send:hover {
+      background: var(--seal);
+      color: var(--paper);
+    }
+
     .compiler-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -760,7 +785,10 @@
         </div>
         <div class="press-foot">
           <span id="pressNote" class="press-note">朱笔删去空泛修饰 · 点印章落版</span>
-          <span class="press-chop">定稿 · 印</span>
+          <div class="press-actions">
+            <span class="press-chop">定稿 · 印</span>
+            <button type="button" id="pressSendBtn" class="press-send" title="把当前压印预览的模版/方法投递到当前对话">投递 →</button>
+          </div>
         </div>
       </div>
 
@@ -1220,6 +1248,10 @@
 
       const BOOT = window.__PROMPTC_BOOT__ || {};
       let currentProof = BOOT.liveProof || PROOF_PRESETS.compile;
+      let currentDispatch = {
+        text: '请使用 compile-prompts，把当前对话里的意图/旧提示词编译成完整的 6 文件提示词包（brief / system / contract / evals / rubric / CHANGELOG）。',
+        label: 'compile-prompts'
+      };
       let pressStage = 1;
 
       const pressBox = document.getElementById('pressBox');
@@ -1259,9 +1291,10 @@
         });
       }
 
-      function setProof(proof, stage = 1) {
+      function setProof(proof, stage = 1, dispatchSpec = null) {
         currentProof = proof;
         pressStage = stage;
+        if (dispatchSpec) currentDispatch = dispatchSpec;
         renderPress();
       }
 
@@ -1275,6 +1308,14 @@
         advancePress();
       });
       pressText.addEventListener('click', advancePress);
+      document.getElementById('pressSendBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        pressStage = 2;
+        renderPress();
+        if (currentDispatch && currentDispatch.text) {
+          dispatchPrompt(currentDispatch.text, { label: currentDispatch.label });
+        }
+      });
 
       // Auto-scanned repository packages rack (from server.mjs -> window.__PROMPTC_BOOT__)
       const FALLBACK_PACKAGES = [
@@ -1356,11 +1397,11 @@
                 { type: 'keep', text: pkg.summary || pkg.title, note: `来自 ${pkg.path}` }
               ]
             };
-            setProof(preset, 1);
             const promptText = pkg.id === 'prompt-polish'
               ? `请读取并套用 prompt-compiler/${pkg.path}，把我当前对话里的粗糙想法按 promptc 原则改写成可直接粘贴的高密度提示词；如果我还没给毛坯，直接让我丢一句大白话即可。`
               : `请读取并直接按 prompt-compiler/${pkg.path} 的规范，对当前对话里的目标执行操作。`;
-            dispatchPrompt(promptText, { label: pkg.id });
+            setProof(preset, 1, { text: promptText, label: pkg.id });
+            whisper(`已在压印区预览 · ${pkg.id}（点右上印章落版或点「投递 →」发出）`);
           });
 
           const pinBtn = document.createElement('button');
