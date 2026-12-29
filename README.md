@@ -14,6 +14,7 @@
 - docs/design.md — 项目设计：定位、输出包格式、迭代闭环、分期
 - docs/how-to-write-prompts.md — 方法来源：Anthropic《The prompting playbook》视频整理；通用提示词方法，设计/手感类任务先看开头「适用边界」
 - skills/compile-prompts/ — 核心 skill：把粗糙意图或翻车记录编译成可迭代提示词包
+- skills/prompt-proof/ — 动态进程可视化 skill（`/prompt-proof`）：调用编译或优化提示词时，自动通过 `generative_ui` 渲染「毛坯 → 剥离 → 落版」活字压印试纸，直观呈现本次删改与校样批注
 - skills/carte-blanche/ — 零输入斜杠入口 `/carte-blanche`：自动感知当前对话上下文（接手当前话题 / 二轮换介质破套路 / 空白盲创）
 - skills/thinking-models/ — 零输入斜杠入口 `/thinking-models`：自动诊断当前对话卡点，从 18 个经典思维模型中挑 1-2 把刀直接切入
 - examples/cinemagraph/ — 第一个真实案例：シネマグラフ生图模子
