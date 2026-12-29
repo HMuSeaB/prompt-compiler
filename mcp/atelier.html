@@ -776,9 +776,9 @@
       </div>
     </section>
 
-    <section aria-label="仓库提示词包架">
+    <section aria-label="印谱标本">
       <div class="section-head">
-        <span class="section-title">仓库提示词包架</span>
+        <span class="section-title">印谱标本 · 模版</span>
         <span class="section-meta" id="pkgCountMeta">examples/*</span>
       </div>
       <ul class="pkg-ledger" id="pkgLedger"></ul>
@@ -1258,7 +1258,8 @@
         { id: 'thinking-models', path: 'examples/thinking-models/brief.md', title: '经典思维模型透镜', summary: '18 个思维模型 + 5 组双刀组合', files: ['brief.md', 'rubric.md'] }
       ];
 
-      const PACKAGES = (Array.isArray(BOOT.packages) && BOOT.packages.length > 0) ? BOOT.packages : FALLBACK_PACKAGES;
+      const PACKAGES = ((Array.isArray(BOOT.packages) && BOOT.packages.length > 0) ? BOOT.packages : FALLBACK_PACKAGES)
+        .filter((p) => !['carte-blanche', 'thinking-models', 'beautiful-default'].includes(p.id));
       const pkgLedger = document.getElementById('pkgLedger');
       const pkgCountMeta = document.getElementById('pkgCountMeta');
 
