@@ -3,11 +3,10 @@
   "displayName": "promptc · 画布与透镜",
   "version": "0.5.0",
   "logo": "assets/logo.svg",
-  "description": "可迭代提示词包编译器（compile-prompts），附带实时压印试纸可视化（/prompt-proof）、侧栏「画布与透镜」册页、自适应自由创作（/carte-blanche）与 18 个经典思维模型透镜（/thinking-models）。",
+  "description": "可迭代提示词包编译器（compile-prompts），附带侧栏「画布与透镜」册页（自动扫描仓库提示词包、实时活字压印进程、空白画布 /carte-blanche 与 18 思维模型透镜 /thinking-models）。",
   "suggestedPrompts": [
     "/carte-blanche",
     "/thinking-models",
-    "/prompt-proof",
     "用你觉得最美的方式，做任何你想做的东西。"
   ]
 }

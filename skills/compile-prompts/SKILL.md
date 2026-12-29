@@ -71,7 +71,3 @@ lead with the look, not the process:
 - No secrets in a prompt package: tokens, cookies and account data stay out,
   variables use placeholders.
 - Keep English terms with Chinese glosses so the user can match English sources.
-
-## Live Proof Sheet (visual optimization trace)
-
-When the host supports `generative_ui`, also follow [skills/prompt-proof/SKILL.md](../prompt-proof/SKILL.md) to render an inline interactive Proof Sheet (`毛坯 → 剥离 → 落版`) bound to the exact prompt clauses cut and kept in this run, so the user sees the optimization process immediately without reading a long diff.

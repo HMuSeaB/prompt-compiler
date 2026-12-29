@@ -1,9 +1,73 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import readline from 'node:readline';
 
 const APP_URI = 'ui://promptc/atelier.html';
 const APP_MIME = 'text/html;profile=mcp-app';
-const HTML_PATH = new URL('./atelier.html', import.meta.url);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const HTML_PATH = path.join(__dirname, 'atelier.html');
+const REPO_ROOT = path.resolve(__dirname, '..');
+const EXAMPLES_DIR = path.join(REPO_ROOT, 'examples');
+const PROOF_STATE_PATH = path.join(REPO_ROOT, '.proof-state.json');
+
+const KNOWN_PKG_FILES = ['brief.md', 'system.md', 'contract.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md', 'motion.md', 'implement-prompt.md'];
+
+function scanPackages() {
+  const packages = [];
+  try {
+    const entries = fs.readdirSync(EXAMPLES_DIR, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const dir = path.join(EXAMPLES_DIR, entry.name);
+      const files = fs.readdirSync(dir).filter((f) => KNOWN_PKG_FILES.includes(f));
+      const briefPath = path.join(dir, 'brief.md');
+      let title = entry.name;
+      let summary = '';
+      let briefSnippet = '';
+      if (fs.existsSync(briefPath)) {
+        const raw = fs.readFileSync(briefPath, 'utf8').replace(/\r\n/g, '\n');
+        const lines = raw.split('\n').map((l) => l.trim());
+        const h1 = lines.find((l) => l.startsWith('# '));
+        if (h1) title = h1.replace(/^#\s+/, '');
+        const bodyLines = lines.filter((l) => l && !l.startsWith('#') && !l.startsWith('```') && !l.startsWith('---'));
+        summary = (bodyLines[0] || '').slice(0, 90);
+        briefSnippet = raw.slice(0, 1400);
+      }
+      packages.push({
+        id: entry.name,
+        path: `examples/${entry.name}/brief.md`,
+        title,
+        summary,
+        files,
+        briefSnippet
+      });
+    }
+  } catch {
+    // Gracefully return empty list if examples/ is unavailable
+  }
+  return packages;
+}
+
+function readProofState() {
+  try {
+    if (!fs.existsSync(PROOF_STATE_PATH)) return null;
+    return JSON.parse(fs.readFileSync(PROOF_STATE_PATH, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function buildHydratedHtml() {
+  const html = fs.readFileSync(HTML_PATH, 'utf8');
+  const boot = {
+    packages: scanPackages(),
+    liveProof: readProofState()
+  };
+  const safeJson = JSON.stringify(boot).replace(/</g, '\\u003c');
+  const scriptTag = `<script>window.__PROMPTC_BOOT__ = ${safeJson};</script>\n</head>`;
+  return html.includes('</head>') ? html.replace('</head>', scriptTag) : html;
+}
 
 function send(msg) {
   process.stdout.write(JSON.stringify(msg) + '\n');
@@ -71,7 +135,7 @@ function handleRequest(msg) {
           replyError(msg.id, -32602, `Unknown resource URI: ${uri}`);
           return;
         }
-        const html = fs.readFileSync(HTML_PATH, 'utf8');
+        const html = buildHydratedHtml();
         replyResult(msg.id, {
           contents: [
             {

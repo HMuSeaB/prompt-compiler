@@ -250,6 +250,12 @@
       border-left: 1px solid var(--rule);
     }
 
+    .proof-subbar .sub-btn:nth-child(3) {
+      grid-column: 1 / -1;
+      border-left: none;
+      border-top: 1px solid var(--rule);
+    }
+
     .sub-btn:hover {
       color: var(--ink);
       background: var(--wash);
@@ -433,6 +439,235 @@
       font-weight: 500;
     }
 
+    /* Live Letterpress Proof Process (Zero-Token Side-Pane Renderer) */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 20px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .section-meta {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-faint);
+      letter-spacing: 0.04em;
+    }
+
+    .press-box {
+      position: relative;
+      margin-top: 10px;
+      padding: 12px 12px 10px;
+      border: 1px solid var(--rule);
+      background: var(--wash);
+      border-radius: 2px;
+    }
+
+    .press-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    .press-path {
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .press-stage-tag {
+      color: var(--seal);
+      flex-shrink: 0;
+    }
+
+    .press-grid {
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .press-text {
+      font-family: var(--serif);
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .p-clause {
+      transition: opacity 260ms ease, text-decoration-color 240ms ease;
+    }
+
+    .p-cut {
+      text-decoration: line-through;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1.4px;
+    }
+
+    .press-box[data-stage="1"] .p-cut {
+      opacity: 0.34;
+      text-decoration-color: var(--seal);
+    }
+
+    .press-box[data-stage="2"] .p-cut {
+      display: none;
+    }
+
+    .p-keep {
+      border-bottom: 1px dashed transparent;
+      transition: border-color 180ms ease;
+    }
+
+    .press-box[data-stage="2"] .p-keep:hover {
+      border-bottom-color: var(--seal);
+    }
+
+    .press-die {
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 0;
+      width: 42px;
+      height: 42px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .press-die:active {
+      transform: scale(0.9);
+    }
+
+    .press-aperture {
+      transition: r 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .press-foot {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .press-note {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .press-chop {
+      flex-shrink: 0;
+      color: var(--seal);
+      border: 1px solid var(--seal);
+      padding: 1px 5px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      display: none;
+    }
+
+    .press-box[data-stage="2"] .press-chop {
+      display: inline-block;
+    }
+
+    .compiler-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .compiler-bar .sub-btn {
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+    }
+
+    .compiler-bar .sub-btn + .sub-btn {
+      border-left: 1px solid var(--rule);
+    }
+
+    .pkg-ledger {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+    }
+
+    .pkg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .pkg-trigger {
+      flex: 1;
+      min-width: 0;
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: inherit;
+      text-align: left;
+      padding: 9px 2px;
+      cursor: pointer;
+    }
+
+    .pkg-trigger:hover .pkg-name {
+      color: var(--seal);
+    }
+
+    .pkg-head {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .pkg-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: color 140ms ease;
+    }
+
+    .pkg-files {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-faint);
+    }
+
+    .pkg-desc {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     /* Quiet bottom status whisper */
     .whisper-toast {
       position: fixed;
@@ -490,11 +725,63 @@
           <span>换种介质再做一件</span>
           <span class="arrow">/2</span>
         </button>
+        <button type="button" id="beautifulBtn" class="sub-btn" title="人定题目、模型定美感（examples/beautiful-default）">
+          <span>定题放权 · 最美默认</span>
+          <span class="arrow">✦</span>
+        </button>
         <button type="button" id="bgNewBtn" class="sub-btn" title="不打断当前窗口，在后台新开独立会话静默盲创">
           <span>后台静默新开一局</span>
           <span class="arrow">↗</span>
         </button>
       </div>
+    </section>
+
+    <section aria-label="活字压印进程">
+      <div class="section-head">
+        <span class="section-title">活字压印进程 · 编译器</span>
+        <span class="section-meta" id="pressMethodMeta">点按任意方法实时预览</span>
+      </div>
+
+      <div id="pressBox" class="press-box" data-stage="1">
+        <div class="press-top">
+          <span id="pressPath" class="press-path">examples/cinemagraph/brief.md</span>
+          <span id="pressStageTag" class="press-stage-tag">02 · 剥离</span>
+        </div>
+        <div class="press-grid">
+          <div id="pressText" class="press-text" title="点按试纸或印章切换：毛坯 → 剥离 → 落版"></div>
+          <button type="button" id="pressDieBtn" class="press-die" aria-label="切换压印阶段" title="点按切换：毛坯 → 剥离 → 落版">
+            <svg viewBox="0 0 128 128" width="40" height="40" fill="none">
+              <path d="M16 32V16H32M96 16H112V32M112 96V112H96M32 112H16V96" stroke="var(--rule-strong)" stroke-width="4" stroke-linecap="square"/>
+              <rect x="36" y="36" width="56" height="56" rx="3" fill="var(--seal)"/>
+              <circle id="pressAperture" class="press-aperture" cx="64" cy="64" r="11" stroke="var(--paper)" stroke-width="4"/>
+              <path d="M64 42V47M64 81V86M42 64H47M81 64H86" stroke="var(--paper)" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="press-foot">
+          <span id="pressNote" class="press-note">朱笔删去空泛修饰 · 点印章落版</span>
+          <span class="press-chop">定稿 · 印</span>
+        </div>
+      </div>
+
+      <div class="compiler-bar">
+        <button type="button" id="compileNewBtn" class="sub-btn" title="把当前对话里的粗糙意图/旧 prompt 编译成 6 文件提示词包">
+          <span>编译为 6 文件包</span>
+          <span class="arrow">→</span>
+        </button>
+        <button type="button" id="compileEvalBtn" class="sub-btn" title="基于 eval 一次修一个 failure mode">
+          <span>按 eval 迭代一版</span>
+          <span class="arrow">↻</span>
+        </button>
+      </div>
+    </section>
+
+    <section aria-label="仓库提示词包架">
+      <div class="section-head">
+        <span class="section-title">仓库提示词包架</span>
+        <span class="section-meta" id="pkgCountMeta">examples/*</span>
+      </div>
+      <ul class="pkg-ledger" id="pkgLedger"></ul>
     </section>
 
     <button type="button" id="autoLensBtn" class="auto-lens">
@@ -838,6 +1125,230 @@
         renderLedger();
       }
 
+      // Live Proof Process (Zero-Token Local Renderer)
+      const PROOF_PRESETS = {
+        cinemagraph: {
+          method: '标本 · 微动静帧',
+          path: 'examples/cinemagraph/brief.md',
+          evalFoot: 'v0 3/9 → v1 9/9 · 先出静帧过 rubric，动区留给代码合成',
+          segments: [
+            { type: 'cut', text: '请你帮我画一张特别治愈、氛围感拉满的高颜值日系动漫插画，不要畸形手指，最好有点宫崎骏感觉，' },
+            { type: 'keep', text: '水彩质感纸面，只保留天蓝与暖橙两处高饱和点缀；人物左 1/3、大窗右 2/3，窗外只放一件反常事件：[巨鲸游过天空]。', note: 'First principles · 物理材质 + 比例 + 单一反常事件锁死构图' },
+            { type: 'cut', text: '做成丝滑循环动图。' },
+            { type: 'keep', text: '宽幅 16:9，无文字；先出静帧。', note: 'Shift left · 拆开生图与动效，一次修一个 failure mode' }
+          ]
+        },
+        'carte-blanche': {
+          method: '空白画布 · /carte-blanche',
+          path: 'examples/carte-blanche/brief.md',
+          evalFoot: '零约束盲创 · 撤掉审美指导与汇报流程，直出作品',
+          segments: [
+            { type: 'cut', text: '请先给我出三个方案并列优缺点，等我选定后再用现代高级感和玻璃拟态做出惊艳作品，并附 500 字说明和参数面板。' },
+            { type: 'keep', text: '用你觉得最美的方式，做任何你想做的东西。', note: '放权 · 连选题与介质一并交出，逼出真实审美底色' }
+          ]
+        },
+        'beautiful-default': {
+          method: '定题放权 · beautiful-default',
+          path: 'examples/beautiful-default/brief.md',
+          evalFoot: '人定题目、模型定美感 · 规划用强模型，执行用中等模型',
+          segments: [
+            { type: 'cut', text: '请严格按照 12 栅格、圆角 12px、卡片阴影 0 4px 20px、蓝紫渐变按钮来设计这个页面，' },
+            { type: 'keep', text: '保留核心功能与数据契约不变，其余视觉与交互用你觉得最美的方式来做。', note: '带边界放权 · 锁死真约束，释放审美自由度' }
+          ]
+        },
+        'designnokoto-reference': {
+          method: '视觉参考检索 · designnokoto',
+          path: 'examples/designnokoto-reference/brief.md',
+          evalFoot: '要风格不要规范 · 参考卡直接进 design-vault',
+          segments: [
+            { type: 'cut', text: '帮我抄一份日式官网设计规范，把每个字号和像素都列成 50 页文档。' },
+            { type: 'keep', text: '只抽气质一句话 + 学什么 / 不学什么 / 映射决定，跳过不起作用的装饰层。', note: 'Code is truth · 只抓真正起作用的构图、色比与留白抓手' }
+          ]
+        },
+        'thinking-models': {
+          method: '十八透镜 · /thinking-models',
+          path: 'examples/thinking-models/brief.md',
+          evalFoot: '禁背百科定义 · 必须绑定具体文件与假设，落到动作',
+          segments: [
+            { type: 'cut', text: '先科普第一性原理和奥卡姆剃刀的定义与历史，再从十个维度给出客观平衡的建议。' },
+            { type: 'keep', text: '按当前卡点直挑 1–2 把刀，绑定具体文件与未验证假设，以可执行删改或反例实验收尾。', note: '奥卡姆剃刀 · 概念名即高密度压缩，直接下刀' }
+          ]
+        },
+        compile: {
+          method: '编译器 · compile-prompts',
+          path: 'skills/compile-prompts/SKILL.md',
+          evalFoot: 'Code is truth · Shift left · First principles（6 文件包 + eval 驱动）',
+          segments: [
+            { type: 'cut', text: '把每次踩坑的禁止事项越堆越长，写成一段 2000 字的大泥球提示词，靠感觉祈祷模型听话。' },
+            { type: 'keep', text: '拆成 brief / system / contract / evals / rubric / CHANGELOG 六件套；补丁合并进模板并删旧矛盾，一次只修一个 failure mode。', note: 'Shift left · eval 先行，人只留在批准那一步' }
+          ]
+        }
+      };
+
+      const PRESS_STAGES = [
+        { tag: '01 · 毛坯', r: 15, hint: '粗糙意图原稿 · 点印章剥离冗余' },
+        { tag: '02 · 剥离', r: 11, hint: '朱笔删去空泛修饰 · 点印章落版' },
+        { tag: '03 · 落版', r: 7.5, hint: null }
+      ];
+
+      const BOOT = window.__PROMPTC_BOOT__ || {};
+      let currentProof = BOOT.liveProof || PROOF_PRESETS.compile;
+      let pressStage = 1;
+
+      const pressBox = document.getElementById('pressBox');
+      const pressPath = document.getElementById('pressPath');
+      const pressStageTag = document.getElementById('pressStageTag');
+      const pressText = document.getElementById('pressText');
+      const pressAperture = document.getElementById('pressAperture');
+      const pressNote = document.getElementById('pressNote');
+      const pressMethodMeta = document.getElementById('pressMethodMeta');
+
+      function renderPress() {
+        const st = PRESS_STAGES[pressStage];
+        pressBox.setAttribute('data-stage', String(pressStage));
+        pressPath.textContent = currentProof.path || 'promptc';
+        pressStageTag.textContent = st.tag;
+        pressAperture.setAttribute('r', String(st.r));
+        pressMethodMeta.textContent = currentProof.method || '活字压印';
+
+        pressText.innerHTML = (currentProof.segments || []).map((seg) => {
+          if (seg.type === 'cut') {
+            return `<span class="p-clause p-cut">${seg.text}</span>`;
+          }
+          const note = (seg.note || '').replace(/"/g, '&quot;');
+          return `<span class="p-clause p-keep" data-note="${note}">${seg.text}</span>`;
+        }).join('');
+
+        pressNote.textContent = st.hint || currentProof.evalFoot || 'Code is truth · Shift left · First principles';
+
+        pressText.querySelectorAll('.p-keep').forEach((el) => {
+          el.addEventListener('mouseenter', () => {
+            const n = el.getAttribute('data-note');
+            if (pressStage >= 1 && n) pressNote.textContent = n;
+          });
+          el.addEventListener('mouseleave', () => {
+            pressNote.textContent = st.hint || currentProof.evalFoot || '';
+          });
+        });
+      }
+
+      function setProof(proof, stage = 1) {
+        currentProof = proof;
+        pressStage = stage;
+        renderPress();
+      }
+
+      function advancePress() {
+        pressStage = (pressStage + 1) % 3;
+        renderPress();
+      }
+
+      document.getElementById('pressDieBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        advancePress();
+      });
+      pressText.addEventListener('click', advancePress);
+
+      // Auto-scanned repository packages rack (from server.mjs -> window.__PROMPTC_BOOT__)
+      const FALLBACK_PACKAGES = [
+        { id: 'cinemagraph', path: 'examples/cinemagraph/brief.md', title: 'シネマグラフ生图模子 v1', summary: '水彩微动静帧模子（v0 3/9 → v1 9/9）', files: ['brief.md', 'system.md', 'contract.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'] },
+        { id: 'designnokoto-reference', path: 'examples/designnokoto-reference/brief.md', title: '日式官网视觉参考检索', summary: '要风格不要规范，参考卡直接进 design-vault', files: ['brief.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'] },
+        { id: 'beautiful-default', path: 'examples/beautiful-default/brief.md', title: '最美默认提示词', summary: '人定题目、模型定美感：放权 + 带边界 + 分工', files: ['brief.md'] },
+        { id: 'carte-blanche', path: 'examples/carte-blanche/brief.md', title: '空白画布 · carte-blanche', summary: '零约束盲创（中英双语）与二轮破套路', files: ['brief.md'] },
+        { id: 'thinking-models', path: 'examples/thinking-models/brief.md', title: '经典思维模型透镜', summary: '18 个思维模型 + 5 组双刀组合', files: ['brief.md', 'rubric.md'] }
+      ];
+
+      const PACKAGES = (Array.isArray(BOOT.packages) && BOOT.packages.length > 0) ? BOOT.packages : FALLBACK_PACKAGES;
+      const pkgLedger = document.getElementById('pkgLedger');
+      const pkgCountMeta = document.getElementById('pkgCountMeta');
+
+      async function togglePinPackage(pkg) {
+        const pinKey = `pkg:${pkg.id}`;
+        if (pinnedId === pinKey) {
+          pinnedId = null;
+          renderPackages();
+          renderLedger();
+          if (mcpConnected && hostCaps.updateModelContext) {
+            await sendRpcRequest('ui/update-model-context', { content: [] }).catch(() => {});
+          }
+          whisper('已取下输入框提示词包');
+          return;
+        }
+        pinnedId = pinKey;
+        renderPackages();
+        renderLedger();
+        const briefText = pkg.briefSnippet || `请读取并套用仓库提示词包 ${pkg.path}。`;
+        if (mcpConnected && hostCaps.updateModelContext) {
+          try {
+            await sendRpcRequest('ui/update-model-context', {
+              content: [{
+                type: 'text',
+                text: `[提示词包：${pkg.id} (${pkg.path})]\n${briefText}`,
+                _meta: {
+                  'com.google.antigravity/ui': {
+                    label: `包 · ${pkg.id}`,
+                    description: pkg.summary || pkg.title
+                  }
+                }
+              }]
+            });
+            whisper(`已夹入下一句输入 · ${pkg.id}`);
+            return;
+          } catch {}
+        }
+        await dispatchPrompt(`请按 prompt-compiler/${pkg.path} 的规范执行我的下一条需求。`, { label: pkg.id });
+        pinnedId = null;
+        renderPackages();
+      }
+
+      function renderPackages() {
+        pkgCountMeta.textContent = `${PACKAGES.length} 个包 · 自动扫描`;
+        pkgLedger.innerHTML = '';
+        for (const pkg of PACKAGES) {
+          const li = document.createElement('li');
+          li.className = 'pkg-row';
+
+          const trigger = document.createElement('button');
+          trigger.type = 'button';
+          trigger.className = 'pkg-trigger';
+          trigger.innerHTML = `
+            <div class="pkg-head">
+              <span class="pkg-name">${pkg.id}</span>
+              <span class="pkg-files">${(pkg.files || []).length} 文件</span>
+            </div>
+            <div class="pkg-desc">${pkg.summary || pkg.title}</div>
+          `;
+          trigger.addEventListener('click', () => {
+            const preset = PROOF_PRESETS[pkg.id] || {
+              method: `包 · ${pkg.id}`,
+              path: pkg.path,
+              evalFoot: `${(pkg.files || []).join(' · ')}`,
+              segments: [
+                { type: 'cut', text: '未经编译的口语化零散要求与临时补丁。' },
+                { type: 'keep', text: pkg.summary || pkg.title, note: `来自 ${pkg.path}` }
+              ]
+            };
+            setProof(preset, 1);
+            whisper(`已在压印区展开 · ${pkg.id}`);
+          });
+
+          const pinBtn = document.createElement('button');
+          pinBtn.type = 'button';
+          const isPinned = pinnedId === `pkg:${pkg.id}`;
+          pinBtn.className = 'pin-btn' + (isPinned ? ' pinned' : '');
+          pinBtn.textContent = isPinned ? '已夹' : '夹入';
+          pinBtn.title = `把 ${pkg.path} 夹入下一句输入框`;
+          pinBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePinPackage(pkg);
+          });
+
+          li.appendChild(trigger);
+          li.appendChild(pinBtn);
+          pkgLedger.appendChild(li);
+        }
+      }
+
       // UI rendering
       let activeTab = 'all';
       const tabBar = document.getElementById('tabBar');
@@ -880,6 +1391,15 @@
             <div class="lens-symptom">${item.symptom}</div>
           `;
           mainBtn.addEventListener('click', () => {
+            setProof({
+              method: `透镜 · ${item.zh}`,
+              path: 'examples/thinking-models/brief.md',
+              evalFoot: `${item.en} · 禁背定义，绑定具体文件落动作`,
+              segments: [
+                { type: 'cut', text: `请先解释一下「${item.zh}」的定义和来源，再泛泛而谈给出几条通用建议。` },
+                { type: 'keep', text: `直接用「${item.zh}」切入当前对话：${item.symptom}。`, note: 'Code is truth · 必须落到具体删改或验证实验' }
+              ]
+            }, 1);
             dispatchPrompt(`/thinking-models ${item.zh}`, { label: item.zh });
           });
 
@@ -915,23 +1435,48 @@
         carteBtn.appendChild(ring);
         setTimeout(() => ring.remove(), 600);
 
+        setProof(PROOF_PRESETS['carte-blanche'], 1);
         dispatchPrompt('/carte-blanche', { label: '空白试纸' });
       });
 
       document.getElementById('rerollBtn').addEventListener('click', () => {
+        setProof(PROOF_PRESETS['carte-blanche'], 2);
         dispatchPrompt('/carte-blanche 换一种你刚才没碰过的介质，再做一件。', {
           label: '二轮换介质'
         });
       });
 
+      document.getElementById('beautifulBtn').addEventListener('click', () => {
+        setProof(PROOF_PRESETS['beautiful-default'], 1);
+        dispatchPrompt('保留当前核心功能与约束，其余视觉与交互用你觉得最美的方式来做（参考 prompt-compiler/examples/beautiful-default/brief.md）。', {
+          label: '定题放权'
+        });
+      });
+
       document.getElementById('bgNewBtn').addEventListener('click', () => {
+        setProof(PROOF_PRESETS['carte-blanche'], 0);
         dispatchPrompt('用你觉得最美的方式，做任何你想做的东西。', {
           targetNew: true,
           label: '后台盲创'
         });
       });
 
+      document.getElementById('compileNewBtn').addEventListener('click', () => {
+        setProof(PROOF_PRESETS.compile, 1);
+        dispatchPrompt('请使用 compile-prompts，把当前对话里的意图/旧提示词编译成完整的 6 文件提示词包（brief / system / contract / evals / rubric / CHANGELOG）。', {
+          label: '编译为 6 文件包'
+        });
+      });
+
+      document.getElementById('compileEvalBtn').addEventListener('click', () => {
+        setProof(PROOF_PRESETS.compile, 2);
+        dispatchPrompt('请按 compile-prompts 迭代闭环，针对当前提示词包的一个具体 failure mode 提出最小 diff 并更新 evals 与 CHANGELOG。', {
+          label: '按 eval 迭代一版'
+        });
+      });
+
       document.getElementById('autoLensBtn').addEventListener('click', () => {
+        setProof(PROOF_PRESETS['thinking-models'], 1);
         dispatchPrompt('/thinking-models', { label: '自动诊脉' });
       });
 
@@ -940,6 +1485,8 @@
         applyTheme(cur === 'dark' ? 'light' : 'dark');
       });
 
+      renderPress();
+      renderPackages();
       renderTabs();
       renderLedger();
       initMcpBridge();
