@@ -1,62 +1,22 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+import {
+  EXAMPLES_DIR,
+  KNOWN_PKG_FILES,
+  TIER_LABELS,
+  scanPackages
+} from '../lib/packages.mjs';
+import {
+  PROOF_STATE_PATH,
+  writeProofState,
+  clearProofState
+} from '../lib/proof.mjs';
+import { startServer } from '../lib/serve.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
-const EXAMPLES_DIR = path.join(REPO_ROOT, 'examples');
-const PROOF_STATE_PATH = path.join(REPO_ROOT, '.proof-state.json');
-
-const KNOWN_PKG_FILES = [
-  'brief.md',
-  'system.md',
-  'contract.md',
-  'evals.yaml',
-  'rubric.md',
-  'CHANGELOG.md',
-  'motion.md',
-  'implement-prompt.md'
-];
-
-function classifyTier(files) {
-  const hasEvals = files.includes('evals.yaml');
-  const hasSystem = files.includes('system.md') && files.includes('contract.md');
-  if (hasEvals && hasSystem) return 'L3 完整包';
-  if (hasEvals) return 'L2 含评估';
-  return 'L1 瘦包';
-}
-
-function scanPackages() {
-  if (!fs.existsSync(EXAMPLES_DIR)) return [];
-  const entries = fs.readdirSync(EXAMPLES_DIR, { withFileTypes: true });
-  const list = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    const dir = path.join(EXAMPLES_DIR, entry.name);
-    const files = fs.readdirSync(dir).filter((f) => KNOWN_PKG_FILES.includes(f));
-    const briefPath = path.join(dir, 'brief.md');
-    let title = entry.name;
-    let summary = '';
-    if (fs.existsSync(briefPath)) {
-      const raw = fs.readFileSync(briefPath, 'utf8').replace(/\r\n/g, '\n');
-      const lines = raw.split('\n').map((l) => l.trim());
-      const h1 = lines.find((l) => l.startsWith('# '));
-      if (h1) title = h1.replace(/^#\s+/, '');
-      const bodyLines = lines.filter((l) => l && !l.startsWith('#') && !l.startsWith('```') && !l.startsWith('---'));
-      summary = (bodyLines[0] || '').slice(0, 72);
-    }
-    list.push({
-      id: entry.name,
-      dir,
-      files,
-      tier: classifyTier(files),
-      title,
-      summary
-    });
-  }
-  return list.sort((a, b) => a.id.localeCompare(b.id));
-}
+// 包扫描与压印读写在 lib/，这里只做参数解析与终端输出。
+// MCP 面板（mcp/server.mjs）与本地服务（lib/serve.mjs）共用同一份实现。
 
 function cmdList() {
   const pkgs = scanPackages();
@@ -67,7 +27,7 @@ function cmdList() {
   console.log(`promptc 提示词包清单（共 ${pkgs.length} 个）：\n`);
   for (const p of pkgs) {
     const padId = p.id.padEnd(24, ' ');
-    const padTier = p.tier.padEnd(8, ' ');
+    const padTier = (TIER_LABELS[p.tier] || p.tier).padEnd(8, ' ');
     console.log(`  ${padId} ${padTier} [${p.files.length} 文件]  ${p.summary}`);
   }
 }
@@ -78,7 +38,8 @@ function cmdLint() {
   let warnings = 0;
 
   for (const p of pkgs) {
-    const briefPath = path.join(p.dir, 'brief.md');
+    const dir = path.join(EXAMPLES_DIR, p.id);
+    const briefPath = path.join(dir, 'brief.md');
     if (!fs.existsSync(briefPath)) {
       console.error(`[ERROR] ${p.id}: 缺少 brief.md`);
       errors++;
@@ -96,7 +57,7 @@ function cmdLint() {
       errors++;
     }
 
-    const rubricPath = path.join(p.dir, 'rubric.md');
+    const rubricPath = path.join(dir, 'rubric.md');
     if (fs.existsSync(rubricPath)) {
       const rubricRaw = fs.readFileSync(rubricPath, 'utf8');
       const hasHard = /硬约束|Hard|必须|严禁|FAIL/i.test(rubricRaw);
@@ -111,7 +72,7 @@ function cmdLint() {
       }
     }
 
-    const evalsPath = path.join(p.dir, 'evals.yaml');
+    const evalsPath = path.join(dir, 'evals.yaml');
     if (fs.existsSync(evalsPath)) {
       const evalsRaw = fs.readFileSync(evalsPath, 'utf8').trim();
       if (evalsRaw.length < 20) {
@@ -169,7 +130,7 @@ function parseFlag(args, flag) {
 
 function cmdProof(args) {
   if (args.includes('--reset')) {
-    if (fs.existsSync(PROOF_STATE_PATH)) fs.unlinkSync(PROOF_STATE_PATH);
+    clearProofState();
     console.log('已清除 .proof-state.json，侧栏压印区将恢复默认预设。');
     return;
   }
@@ -189,15 +150,63 @@ function cmdProof(args) {
   if (cut) segments.push({ type: 'cut', text: cut });
   segments.push({ type: 'keep', text: keep, note });
 
-  const state = {
+  writeProofState({
     method,
     path: filePath,
     evalFoot: note,
     segments,
     updatedAt: new Date().toISOString()
-  };
-  fs.writeFileSync(PROOF_STATE_PATH, JSON.stringify(state, null, 2) + '\n', 'utf8');
+  });
   console.log(`已写入 .proof-state.json（重新打开或刷新侧栏面板生效）。`);
+}
+
+function openBrowser(url) {
+  const platform = process.platform;
+  let cmd;
+  let args;
+  if (platform === 'win32') {
+    cmd = 'cmd';
+    args = ['/c', 'start', '', url];
+  } else if (platform === 'darwin') {
+    cmd = 'open';
+    args = [url];
+  } else {
+    cmd = 'xdg-open';
+    args = [url];
+  }
+  try {
+    spawn(cmd, args, { stdio: 'ignore', detached: true }).unref();
+  } catch {
+    // 打不开浏览器不致命：URL 已经打印在终端里
+  }
+}
+
+async function cmdServe(args, options = {}) {
+  const portFlag = parseFlag(args, '--port');
+  const port = portFlag === '' ? 0 : Number(portFlag);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    console.error('端口无效：--port 需要 0–65535 的整数（0 表示随机端口）。');
+    process.exit(1);
+  }
+  let handle;
+  try {
+    handle = await startServer({ port });
+  } catch (err) {
+    console.error(`启动失败：${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
+  console.log(`promptc serve 已启动：${handle.url}`);
+  console.log(`数据面：${handle.origin}（/api/* 需携带 ?t= 令牌）`);
+  if (handle.runFile) console.log(`发现文件：${handle.runFile}`);
+  if (options.open) openBrowser(handle.url);
+  console.log('按 Ctrl+C 停止。');
+
+  const shutdown = async () => {
+    await handle.close();
+    process.exit(0);
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
 
 function printHelp() {
@@ -208,7 +217,9 @@ function printHelp() {
   node scripts/promptc.mjs lint                         校验所有提示词包格式与硬/软约束
   node scripts/promptc.mjs init <name> [--full]         初始化新提示词包（默认 2 文件，--full 为 6 文件）
   node scripts/promptc.mjs proof --cut "..." --keep "..." 写入 .proof-state.json 驱动侧栏活字压印区
-  node scripts/promptc.mjs proof --reset                清除 .proof-state.json 恢复默认预设`);
+  node scripts/promptc.mjs proof --reset                清除 .proof-state.json 恢复默认预设
+  node scripts/promptc.mjs serve [--port N]             启动本地数据面（/ui/atelier + /api/*），写 ~/.promptc/run.json
+  node scripts/promptc.mjs ui [--port N]                启动本地数据面并在默认浏览器打开《画布与透镜》`);
 }
 
 const [, , cmd, ...rest] = process.argv;
@@ -224,6 +235,12 @@ switch (cmd) {
     break;
   case 'proof':
     cmdProof(rest);
+    break;
+  case 'serve':
+    await cmdServe(rest, { open: false });
+    break;
+  case 'ui':
+    await cmdServe(rest, { open: true });
     break;
   default:
     printHelp();

@@ -895,6 +895,19 @@
       opacity: 0.96;
       transform: translateY(0);
     }
+
+    /* 窄栏（wbmux 注入弹层 400×600 / 窄侧栏）：单列堆叠，避免横向溢出 */
+    @media (max-width: 460px) {
+      .sheet { padding: 16px 12px 36px; }
+      .proof-subbar { grid-template-columns: 1fr; }
+      .proof-subbar .sub-btn + .sub-btn { border-left: none; border-top: 1px solid var(--rule); }
+      .compiler-bar { grid-template-columns: 1fr; }
+      .pkg-search, .pkg-search:focus { width: 100%; }
+      .pkg-drawer-foot { flex-wrap: wrap; }
+      .pkg-drawer-btns { flex-wrap: wrap; }
+      .view-nav { gap: 2px; }
+      .view-btn { padding: 7px 4px; }
+    }
   </style>
 </head>
 <body>
@@ -1235,10 +1248,49 @@
         }
       });
 
+      // 本地数据面（promptc serve）的令牌：页面是带着 ?t= 打开的，/api/* 也要带。
+      const HTTP_TOKEN = (() => {
+        try { return new URLSearchParams(location.search).get('t') || ''; } catch { return ''; }
+      })();
+      function apiUrl(pathname) {
+        return HTTP_TOKEN ? `${pathname}?t=${encodeURIComponent(HTTP_TOKEN)}` : pathname;
+      }
+
+      // 非 MCP 宿主（promptc serve 直接打开、wbmux 注入面板 iframe）：
+      // boot 已由服务端注入；若为空再从 /api/* 拉一次，并同步压印状态。
+      async function initHttpBoot() {
+        try {
+          if (!Array.isArray(BOOT.packages) || BOOT.packages.length === 0) {
+            const res = await fetch(apiUrl('/api/packages'), { cache: 'no-store' });
+            if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data.packages) && data.packages.length > 0) {
+                PACKAGES = buildPackages(data.packages);
+                renderPackages();
+              }
+            }
+          }
+          const proofRes = await fetch(apiUrl('/api/proof'), { cache: 'no-store' });
+          if (proofRes.ok) {
+            const data = await proofRes.json();
+            if (data && data.state) {
+              currentProof = data.state;
+              renderPress();
+            }
+          }
+        } catch {
+          // 服务不可达时保持 boot 里的数据（或内置预设）
+        }
+      }
+
       async function initMcpBridge() {
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         applyTheme(prefersDark ? 'dark' : 'light');
 
+        if (window.__PROMPTC_HTTP__) {
+          await initHttpBoot();
+          return;
+        }
         if (window.parent === window) return;
         try {
           const res = await sendRpcRequest('ui/initialize', {
@@ -1277,6 +1329,17 @@
 
       async function dispatchPrompt(text, opts = {}) {
         const targetNew = Boolean(opts.targetNew);
+        // 本地数据面模式：把投递意图记进 /api/dispatch 的 outbox，
+        // 宿主壳（wbmux 注入面板等）可以取走，不依赖剪贴板。
+        if (window.__PROMPTC_HTTP__) {
+          try {
+            fetch(apiUrl('/api/dispatch'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text, label: opts.label || '', targetNew })
+            }).catch(() => {});
+          } catch {}
+        }
         if (mcpConnected && hostCaps.message) {
           try {
             const params = {
@@ -1573,15 +1636,21 @@
         { id: 'designnokoto-reference', path: 'examples/designnokoto-reference/brief.md', title: '日式官网视觉参考检索', summary: '要风格不要规范，参考卡直接进 design-vault', files: ['brief.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md'], category: 'visual', tier: 'L2', hasEval: true }
       ];
 
-      const PACKAGES = ((Array.isArray(BOOT.packages) && BOOT.packages.length > 0) ? BOOT.packages : FALLBACK_PACKAGES)
-        .filter((p) => !['carte-blanche', 'thinking-models', 'beautiful-default'].includes(p.id))
-        .map((p) => {
-          const files = p.files || [];
-          const hasEval = typeof p.hasEval === 'boolean' ? p.hasEval : files.includes('evals.yaml');
-          const tier = p.tier || (hasEval && files.includes('system.md') ? 'L3' : (hasEval ? 'L2' : 'L1'));
-          const category = p.category || (['ui-deslop', 'cinemagraph', 'designnokoto-reference'].includes(p.id) ? 'visual' : 'daily');
-          return { ...p, files, hasEval, tier, category };
-        });
+      // boot 来源有两种：MCP 宿主（resources/read 注入）与本地数据面
+      // （promptc serve 在 /ui/atelier 注入）。两边的包数据形状一致。
+      function buildPackages(list) {
+        return (Array.isArray(list) && list.length > 0 ? list : FALLBACK_PACKAGES)
+          .filter((p) => !['carte-blanche', 'thinking-models', 'beautiful-default'].includes(p.id))
+          .map((p) => {
+            const files = p.files || [];
+            const hasEval = typeof p.hasEval === 'boolean' ? p.hasEval : files.includes('evals.yaml');
+            const tier = p.tier || (hasEval && files.includes('system.md') ? 'L3' : (hasEval ? 'L2' : 'L1'));
+            const category = p.category || (['ui-deslop', 'cinemagraph', 'designnokoto-reference'].includes(p.id) ? 'visual' : 'daily');
+            return { ...p, files, hasEval, tier, category };
+          });
+      }
+
+      let PACKAGES = buildPackages(BOOT.packages);
       const pkgLedger = document.getElementById('pkgLedger');
       const pkgCountMeta = document.getElementById('pkgCountMeta');
       const pkgFilterBar = document.getElementById('pkgFilterBar');

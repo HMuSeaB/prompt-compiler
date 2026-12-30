@@ -2,74 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import readline from 'node:readline';
+import { scanPackages } from '../lib/packages.mjs';
+import { readProofState } from '../lib/proof.mjs';
+
+// MCP 壳：只保留协议握手与工具声明。包扫描与压印读写都在 lib/，
+// 与 scripts/promptc.mjs、lib/serve.mjs 共用同一份实现。
 
 const APP_URI = 'ui://promptc/atelier.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HTML_PATH = path.join(__dirname, 'atelier.html');
-const REPO_ROOT = path.resolve(__dirname, '..');
-const EXAMPLES_DIR = path.join(REPO_ROOT, 'examples');
-const PROOF_STATE_PATH = path.join(REPO_ROOT, '.proof-state.json');
-
-const KNOWN_PKG_FILES = ['brief.md', 'system.md', 'contract.md', 'evals.yaml', 'rubric.md', 'CHANGELOG.md', 'motion.md', 'implement-prompt.md'];
-const VISUAL_PKG_IDS = new Set(['ui-deslop', 'cinemagraph', 'designnokoto-reference', 'carte-blanche', 'beautiful-default']);
-
-function classifyPackage(id, files) {
-  const hasEval = files.includes('evals.yaml');
-  const hasFull = hasEval && files.includes('system.md') && files.includes('contract.md');
-  const tier = hasFull ? 'L3' : (hasEval ? 'L2' : 'L1');
-  const category = VISUAL_PKG_IDS.has(id) ? 'visual' : 'daily';
-  return { category, tier, hasEval };
-}
-
-function scanPackages() {
-  const packages = [];
-  try {
-    const entries = fs.readdirSync(EXAMPLES_DIR, { withFileTypes: true });
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      const dir = path.join(EXAMPLES_DIR, entry.name);
-      const files = fs.readdirSync(dir).filter((f) => KNOWN_PKG_FILES.includes(f));
-      const briefPath = path.join(dir, 'brief.md');
-      let title = entry.name;
-      let summary = '';
-      let briefSnippet = '';
-      if (fs.existsSync(briefPath)) {
-        const raw = fs.readFileSync(briefPath, 'utf8').replace(/\r\n/g, '\n');
-        const lines = raw.split('\n').map((l) => l.trim());
-        const h1 = lines.find((l) => l.startsWith('# '));
-        if (h1) title = h1.replace(/^#\s+/, '');
-        const bodyLines = lines.filter((l) => l && !l.startsWith('#') && !l.startsWith('```') && !l.startsWith('---'));
-        summary = (bodyLines[0] || '').slice(0, 90);
-        briefSnippet = raw.slice(0, 2200);
-      }
-      const meta = classifyPackage(entry.name, files);
-      packages.push({
-        id: entry.name,
-        path: `examples/${entry.name}/brief.md`,
-        title,
-        summary,
-        files,
-        category: meta.category,
-        tier: meta.tier,
-        hasEval: meta.hasEval,
-        briefSnippet
-      });
-    }
-  } catch {
-    // Gracefully return empty list if examples/ is unavailable
-  }
-  return packages;
-}
-
-function readProofState() {
-  try {
-    if (!fs.existsSync(PROOF_STATE_PATH)) return null;
-    return JSON.parse(fs.readFileSync(PROOF_STATE_PATH, 'utf8'));
-  } catch {
-    return null;
-  }
-}
 
 function buildHydratedHtml() {
   const html = fs.readFileSync(HTML_PATH, 'utf8');

@@ -11,7 +11,8 @@
 ## 结构
 
 - plugin.json / mcp_config.json / mcp/ — 插件清单与零依赖侧栏面板（MCP App `画布与透镜`）：在侧边栏 `+` 菜单常驻空白试纸、活字压印进程、自动扫盘的印谱标本与十八透镜册页，支持分类筛选、原地展开正文/复制、预览落版或夹入输入框（配套的 Antigravity 右缘可收缩悬浮侧笺《印谱》位于 `zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`）
-- scripts/promptc.mjs — 零依赖本地 CLI 工具：`list`（清单与成熟度）、`lint`（包格式与硬/软约束校验）、`init <name> [--full]`（一键生成 2/6 文件骨架）、`proof`（写入 `.proof-state.json` 驱动侧栏活字压印区）
+- lib/ — 共享核心：`packages.mjs`（examples/* 扫描 / 分层 / 正文）、`proof.mjs`（.proof-state.json 读写）、`serve.mjs`（本地数据面）；MCP 壳、CLI 与 serve 共用同一份实现
+- scripts/promptc.mjs — 零依赖本地 CLI 工具：`list`（清单与成熟度）、`lint`（包格式与硬/软约束校验）、`init <name> [--full]`（一键生成 2/6 文件骨架）、`proof`（写入 `.proof-state.json` 驱动侧栏活字压印区）、`serve` / `ui`（启动本地数据面，给非 MCP 宿主用）
 - docs/design.md — 项目设计：定位、输出包格式、迭代闭环、分期
 - docs/how-to-write-prompts.md — 方法来源：Anthropic《The prompting playbook》视频整理；通用提示词方法，设计/手感类任务先看开头「适用边界」
 - skills/compile-prompts/ — 核心 skill：把粗糙意图或翻车记录编译成可迭代提示词包
@@ -46,7 +47,23 @@ node scripts/promptc.mjs list
 node scripts/promptc.mjs lint
 node scripts/promptc.mjs init my-pack          # 默认生成 brief.md + rubric.md；加 --full 生成 6 件套
 node scripts/promptc.mjs proof --cut "旧毛坯" --keep "瘦版定稿" --note "删去空泛修饰"
+node scripts/promptc.mjs serve                 # 本地数据面：/ui/atelier + /api/*，写 ~/.promptc/run.json
+node scripts/promptc.mjs ui                    # 启动数据面并在默认浏览器打开《画布与透镜》
 ```
+
+### 本地数据面（非 MCP 宿主）
+
+`promptc serve` 只绑 `127.0.0.1` 随机端口 + token，提供与 MCP 面板同一份 `atelier.html` 和包数据，任何能开 iframe 的宿主壳（wbmux 注入面板、浏览器等）都能挂载：
+
+| 路由 | 用途 |
+|---|---|
+| `GET /ui/atelier?t=` | 注入 boot 后的面板页（带 `__PROMPTC_HTTP__` 标记，不走 MCP 握手） |
+| `GET /api/packages` · `GET /api/packages/:id` | 包清单 / 单包全部文件正文 |
+| `GET/POST /api/proof` | 读 / 写 `.proof-state.json` |
+| `POST/GET /api/dispatch` | 投递 outbox：页面把「投递」意图记下，宿主壳可取走 |
+| `GET /api/health` | 探活 |
+
+地址写在 `~/.promptc/run.json`（`url / origin / port / token / pid / repoRoot`），宿主壳按这个文件发现服务。面板在 ≤460px 窄栏下自动单列堆叠。接口回归：`node --test scripts/serve.test.mjs`。
 
 ## 一键免输提示词（装为全局插件）
 
