@@ -71,7 +71,7 @@ Windows 上也可以直接双击仓库根目录的 `promptc-serve.bat`：它切�
 | `POST/GET /api/dispatch` | 投递 outbox：页面把「投递」意图记下，宿主壳可取走 |
 | `GET /api/health` | 探活 |
 
-地址写在 `~/.promptc/run.json`（`url / origin / port / token / pid / repoRoot`），宿主壳按这个文件发现服务并探活。面板在 ≤460px 窄栏下自动单列堆叠。**已接入**：wbmux 注入面板（顶栏 `wbmux` 胶囊旁多了朱红「印谱」胶囊，440×620 弹层；promptc 未运行时半透明、点击给提示）；浏览器 `promptc ui`；任意 CLI agent 走 `brief`。完整的宿主能力矩阵、降级链与新增 harness 清单见 [docs/harness-adapters.md](docs/harness-adapters.md)。接口与 CLI 回归：`node --test scripts/serve.test.mjs scripts/brief.test.mjs`。
+地址写在 `~/.promptc/run.json`（`url / origin / port / token / pid / repoRoot`），宿主壳按这个文件发现服务并探活。面板在 ≤460px 窄栏下自动单列堆叠。**已接入**：wbmux 注入面板（顶栏 `wbmux` 胶囊旁多了朱红「印谱」胶囊，440×620 弹层；wbmux 的 `config.json` 配了 `promptcDir` 后会随 wbmux 自动托管 `promptc serve`，只开 wbmux 即可，promptc 未运行时胶囊半透明、点击给提示）；浏览器 `promptc ui`；任意 CLI agent 走 `brief`。完整的宿主能力矩阵、降级链与新增 harness 清单见 [docs/harness-adapters.md](docs/harness-adapters.md)。接口与 CLI 回归：`node --test scripts/serve.test.mjs scripts/brief.test.mjs`。
 
 ## 一键免输提示词（装为全局插件）
 
