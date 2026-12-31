@@ -39,6 +39,8 @@
    - **「夹入」vs「投递」**：点「夹入」（变「已夹」）通过 MCP `updateModelContext` 静默把提示词包正文附着到你下一句消息的上下文里，**输入框不会显示明文**，但模型会收到；点「投递 →」则会直接向当前对话发出指令。
 2. **右缘悬浮侧笺《印谱》（Antigravity 主题补丁扩展）**
    - 位于 `zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`，常驻窗口右侧边缘的朱红小印章「印谱」挂耳，不占侧栏空间，随时拉出快速调用。
+   - 含 **6 组均分零滚动标签**：`模版`（promptc 高频包）、`工程`（`oil-explore` / `oil-plan` / `oil-bug-fix` / `oil-code-review` / `oil-govern` / `oil-delegate` 六段式研发工作流）、`双刀`、`破局`、`挑刺`、`结构`（十八思维模型透镜）。
+   - 悬停底部双行释义槽即时提示适用时机；需要补充具体需求的条目在**输入框为空时自动防误发（仅入框待补字）**，输入框已有草稿时再跟随全局「直发 / 入框」模式。
 
 ## 本地 CLI 工具链（零依赖）
 
