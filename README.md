@@ -57,6 +57,8 @@ node scripts/promptc.mjs ui                    # 启动数据面并在默认浏�
 
 `brief <id>` 输出即 `examples/<id>/brief.md` 原文，末尾不附加任何提示，适合直接喂给任意 CLI agent、管道或脚本；未知包退出码 1 并在 stderr 列出可用包。
 
+Windows 上也可以直接双击仓库根目录的 `promptc-serve.bat`：它切到脚本所在目录后运行 `node scripts\promptc.mjs serve %*`（可带 `--port N`），窗口常驻，`Ctrl+C` 停止，找不到 Node 时给出提示。`.bat` 以 GB18030 + CRLF 存储，`.gitattributes` 固定 `*.bat text eol=crlf`。
+
 ### 本地数据面（非 MCP 宿主）
 
 `promptc serve` 只绑 `127.0.0.1` 随机端口 + token，提供与 MCP 面板同一份 `atelier.html` 和包数据，任何能开 iframe 的宿主壳（wbmux 注入面板、浏览器等）都能挂载：
