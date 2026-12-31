@@ -4,9 +4,9 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import {
   EXAMPLES_DIR,
-  KNOWN_PKG_FILES,
   TIER_LABELS,
-  scanPackages
+  scanPackages,
+  readPackageFiles
 } from '../lib/packages.mjs';
 import {
   PROOF_STATE_PATH,
@@ -209,6 +209,32 @@ async function cmdServe(args, options = {}) {
   process.on('SIGTERM', shutdown);
 }
 
+// brief：纯文本 harness 的入口。只把 brief.md 原文写到 stdout，
+// 不加任何标题、横幅或提示语，方便管道、脚本或任意 CLI agent 直接吃进上下文。
+function cmdBrief(args) {
+  const id = args.find((a) => !a.startsWith('-'));
+  const pkgs = scanPackages();
+  if (!id) {
+    console.error('用法: node scripts/promptc.mjs brief <package-id>');
+    console.error(`可用: ${pkgs.map((p) => p.id).join(', ')}`);
+    process.exit(1);
+  }
+  const pkg = readPackageFiles(id);
+  if (!pkg) {
+    console.error(`未知提示词包: ${id}`);
+    const ids = pkgs.map((p) => p.id);
+    console.error(`可用: ${ids.length ? ids.join(', ') : '（examples/ 下没有提示词包）'}`);
+    process.exit(1);
+  }
+  const brief = pkg.files.find((f) => f.name === 'brief.md');
+  if (!brief) {
+    console.error(`${id} 缺少 brief.md`);
+    process.exit(1);
+  }
+  const text = brief.content.endsWith('\n') ? brief.content : brief.content + '\n';
+  process.stdout.write(text);
+}
+
 function printHelp() {
   console.log(`promptc — 提示词包本地轻量工具链（零依赖）
 
@@ -218,6 +244,7 @@ function printHelp() {
   node scripts/promptc.mjs init <name> [--full]         初始化新提示词包（默认 2 文件，--full 为 6 文件）
   node scripts/promptc.mjs proof --cut "..." --keep "..." 写入 .proof-state.json 驱动侧栏活字压印区
   node scripts/promptc.mjs proof --reset                清除 .proof-state.json 恢复默认预设
+  node scripts/promptc.mjs brief <id>                   只向 stdout 输出该包的 brief.md（任意 CLI agent / 管道）
   node scripts/promptc.mjs serve [--port N]             启动本地数据面（/ui/atelier + /api/*），写 ~/.promptc/run.json
   node scripts/promptc.mjs ui [--port N]                启动本地数据面并在默认浏览器打开《画布与透镜》`);
 }
@@ -235,6 +262,9 @@ switch (cmd) {
     break;
   case 'proof':
     cmdProof(rest);
+    break;
+  case 'brief':
+    cmdBrief(rest);
     break;
   case 'serve':
     await cmdServe(rest, { open: false });

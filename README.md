@@ -12,8 +12,9 @@
 
 - plugin.json / mcp_config.json / mcp/ — 插件清单与零依赖侧栏面板（MCP App `画布与透镜`）：在侧边栏 `+` 菜单常驻空白试纸、活字压印进程、自动扫盘的印谱标本与十八透镜册页，支持分类筛选、原地展开正文/复制、预览落版或夹入输入框（配套的 Antigravity 右缘可收缩悬浮侧笺《印谱》位于 `zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`）
 - lib/ — 共享核心：`packages.mjs`（examples/* 扫描 / 分层 / 正文）、`proof.mjs`（.proof-state.json 读写）、`serve.mjs`（本地数据面）；MCP 壳、CLI 与 serve 共用同一份实现
-- scripts/promptc.mjs — 零依赖本地 CLI 工具：`list`（清单与成熟度）、`lint`（包格式与硬/软约束校验）、`init <name> [--full]`（一键生成 2/6 文件骨架）、`proof`（写入 `.proof-state.json` 驱动侧栏活字压印区）、`serve` / `ui`（启动本地数据面，给非 MCP 宿主用）
+- scripts/promptc.mjs — 零依赖本地 CLI 工具：`list`（清单与成熟度）、`lint`（包格式与硬/软约束校验）、`init <name> [--full]`（一键生成 2/6 文件骨架）、`proof`（写入 `.proof-state.json` 驱动侧栏活字压印区）、`brief <id>`（只向 stdout 输出 brief.md，给任意 CLI agent / 管道）、`serve` / `ui`（启动本地数据面，给非 MCP 宿主用）
 - docs/design.md — 项目设计：定位、输出包格式、迭代闭环、分期
+- docs/harness-adapters.md — 宿主接入契约：本地数据面路由、能力矩阵、降级链、新增 harness 清单
 - docs/how-to-write-prompts.md — 方法来源：Anthropic《The prompting playbook》视频整理；通用提示词方法，设计/手感类任务先看开头「适用边界」
 - skills/compile-prompts/ — 核心 skill：把粗糙意图或翻车记录编译成可迭代提示词包
 - skills/carte-blanche/ — 零输入斜杠入口 `/carte-blanche`：自动感知当前对话上下文（接手当前话题 / 二轮换介质破套路 / 空白盲创）
@@ -49,9 +50,12 @@ node scripts/promptc.mjs list
 node scripts/promptc.mjs lint
 node scripts/promptc.mjs init my-pack          # 默认生成 brief.md + rubric.md；加 --full 生成 6 件套
 node scripts/promptc.mjs proof --cut "旧毛坯" --keep "瘦版定稿" --note "删去空泛修饰"
+node scripts/promptc.mjs brief bug-minimal       # 只输出 brief.md 原文到 stdout（无装饰，可管道）
 node scripts/promptc.mjs serve                 # 本地数据面：/ui/atelier + /api/*，写 ~/.promptc/run.json
 node scripts/promptc.mjs ui                    # 启动数据面并在默认浏览器打开《画布与透镜》
 ```
+
+`brief <id>` 输出即 `examples/<id>/brief.md` 原文，末尾不附加任何提示，适合直接喂给任意 CLI agent、管道或脚本；未知包退出码 1 并在 stderr 列出可用包。
 
 ### 本地数据面（非 MCP 宿主）
 
@@ -65,7 +69,7 @@ node scripts/promptc.mjs ui                    # 启动数据面并在默认浏�
 | `POST/GET /api/dispatch` | 投递 outbox：页面把「投递」意图记下，宿主壳可取走 |
 | `GET /api/health` | 探活 |
 
-地址写在 `~/.promptc/run.json`（`url / origin / port / token / pid / repoRoot`），宿主壳按这个文件发现服务。面板在 ≤460px 窄栏下自动单列堆叠。接口回归：`node --test scripts/serve.test.mjs`。
+地址写在 `~/.promptc/run.json`（`url / origin / port / token / pid / repoRoot`），宿主壳按这个文件发现服务并探活。面板在 ≤460px 窄栏下自动单列堆叠。**已接入**：wbmux 注入面板（顶栏 `wbmux` 胶囊旁多了朱红「印谱」胶囊，440×620 弹层；promptc 未运行时半透明、点击给提示）；浏览器 `promptc ui`；任意 CLI agent 走 `brief`。完整的宿主能力矩阵、降级链与新增 harness 清单见 [docs/harness-adapters.md](docs/harness-adapters.md)。接口与 CLI 回归：`node --test scripts/serve.test.mjs scripts/brief.test.mjs`。
 
 ## 一键免输提示词（装为全局插件）
 

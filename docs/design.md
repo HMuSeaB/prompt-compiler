@@ -121,6 +121,7 @@
 - `lint`：静态校验所有包的 `brief.md` 标题/正文、`rubric.md` 硬软约束拆分与 `evals.yaml` 有效性；
 - `init <name> [--full]`：一键生成 2 件套瘦包或 6 件套完整包骨架；
 - `proof --cut ... --keep ...`：写入 `.proof-state.json` 驱动侧栏活字压印区实时预览（`--reset` 恢复默认预设）。
+- `brief <id>`：只把 `examples/<id>/brief.md` 原文写到 stdout（无横幅、无提示语），供任意 CLI agent / 管道直接消费；未知包退出码 1 并在 stderr 列可用包。
 - `serve [--port N]` / `ui`：启动本地数据面（见下节）。
 
 ### 4. 本地数据面（`lib/serve.mjs`，v0.5）
@@ -130,8 +131,9 @@ MCP App 的 boot 数据只在 `resources/read` 时注入，离开 MCP 宿主（�
 - **共享核心 `lib/`**：`packages.mjs`（扫描 / 分层 / 正文）、`proof.mjs`（压印状态读写）。`mcp/server.mjs` 降为只做协议握手的薄壳；`scripts/promptc.mjs` 复用同一份实现，不再各写一份扫描。
 - **本地服务 `promptc serve`**：只绑 `127.0.0.1` 随机端口 + token，路由 `/ui/atelier`、`/api/packages`、`/api/packages/:id`、`GET/POST /api/proof`、`POST/GET /api/dispatch`（投递 outbox）、`/api/health`；地址写入 `~/.promptc/run.json` 供宿主壳发现（与 wbmux 的 `~/.wbmux/run.json` 同构）。
 - **面板双 boot 源**：`atelier.html` 见到 `__PROMPTC_HTTP__` 标记就跳过 MCP 握手，用服务端注入的 boot 并可从 `/api/*` 补拉；「投递」在非 MCP 宿主里记入 outbox 并回落剪贴板。
-- **宿主契约**（能力位按序降级）：Antigravity MCP App（`ui/update-model-context` / `ui/message`）→ WorkBuddy + wbmux 注入面板（HTTP boot，投递走 outbox / CDP 写输入框）→ 浏览器（`promptc ui`，剪贴板）→ 任意 CLI agent（纯文本）。
+- **宿主契约**（能力位按序降级）：Antigravity MCP App（`ui/update-model-context` / `ui/message`）→ WorkBuddy + wbmux 注入面板（HTTP boot，投递走 outbox / CDP 写输入框）→ 浏览器（`promptc ui`，剪贴板）→ 任意 CLI agent（`promptc brief` 纯文本）。完整契约、能力矩阵与新增 harness 清单见 [harness-adapters.md](harness-adapters.md)。
 - **窄栏**：`atelier.html` 在 ≤460px 下单列堆叠，适配 400×600 注入弹层。
+- **wbmux 接入（P2，wbmux 仓库）**：`internal/promptc` 读 `~/.promptc/run.json` + `/api/health` 探活；注入脚本 v24 顶栏托盘并排 wbmux 胶囊与「印谱」胶囊，弹层 440×620 指向 `/ui/atelier`，与主弹层互斥、收起移出 DOM；守护把 promptc 地址纳入注入标记，启停/换端口自动重注入。
 
 ## 与现有资产的关系
 
