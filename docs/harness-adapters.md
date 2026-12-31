@@ -78,6 +78,7 @@ wbmux 通过客户端调试端口（CDP）把顶栏托盘注入渲染进程，�
 - 展示：`internal/inject/panel.go` 的 `wbmux-seal-pop`，440×620，`allow="clipboard-write"`，与主弹层互斥，收起时连 iframe 移出 DOM。
 - 动作：页面走 HTTP 模式；投递落剪贴板 + outbox。
 - 未接：wbmux 读 `/api/dispatch` 并用 CDP 写 WorkBuddy 输入框（增强项）；界面侧 `POST /api/proof`。
+- 联动细节（托管启动链、`promptcDir` 配置、排障、上下文长度与缓存）见 wbmux 仓库 `docs/PROMPTC-INTEGRATION.md`。
 
 ### 3. 浏览器
 
