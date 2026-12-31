@@ -19,7 +19,7 @@ promptc 的包数据与面板不绑定任何宿主。宿主只负责三件事：
 | 宿主 | 数据来源 | 夹入 / 透镜 | 投递 | 写回 | 发现方式 |
 |---|---|---|---|---|---|
 | Antigravity（MCP Apps 宿主） | `resources/read` 注入 `window.__PROMPTC_BOOT__` | `ui/update-model-context` | `ui/message` | 不变 | MCP 配置 `mcp_config.json` |
-| WorkBuddy + wbmux 注入面板（v24+） | `promptc serve` 注入 boot（`__PROMPTC_HTTP__`） | 回落为投递（剪贴板 + outbox） | 剪贴板 + `POST /api/dispatch` | `POST /api/proof` 可用，界面暂未写 | 读 `~/.promptc/run.json` + `/api/health` 探活 |
+| WorkBuddy + wbmux 注入面板（v25+，配 promptcDir 才启用） | `promptc serve` 注入 boot（`__PROMPTC_HTTP__`） | 回落为投递（剪贴板 + outbox） | 剪贴板 + `POST /api/dispatch` | `POST /api/proof` 可用，界面暂未写 | 读 `~/.promptc/run.json` + `/api/health` 探活 |
 | 浏览器（`promptc ui`） | 同上 | 回落为投递 | 剪贴板 + outbox | 同上 | 终端直接打开 `/ui/atelier?t=` |
 | 任意 CLI agent / 管道 | `promptc brief <id>`（stdout） | 无 | 无 | 无 | 直接调命令 |
 
@@ -73,7 +73,8 @@ promptc 的包数据与面板不绑定任何宿主。宿主只负责三件事：
 
 wbmux 通过客户端调试端口（CDP）把顶栏托盘注入渲染进程，与 wbmux 自己的胶囊并排一颗「印谱」胶囊：
 
-- 发现：`internal/promptc`（`~/.promptc/run.json` + `/api/health`）；守护每 3 秒现查，把 promptc 地址纳入注入标记 `TagFor(embedURL, promptcURL)`——promptc 重启换端口/令牌或启停时自动重注入。
+- 启用条件（v25+，默认关闭）：wbmux 的 `config.json` 配了 `promptcDir` 才会出现印谱入口并托管 promptc；未配置时不托管、注入脚本不生成印谱 DOM，顶栏只有 wbmux 自己的胶囊。
+- 发现：`internal/promptc`（`~/.promptc/run.json` + `/api/health`）；守护每 3 秒现查，把 promptc 启用状态与地址纳入注入标记 `TagFor(embedURL, promptcEnabled, promptcURL)`——promptc 重启换端口/令牌或启停时自动重注入。
 - 托管（免手动启动 promptc）：wbmux 的 `config.json` 设 `promptcDir`（prompt-compiler 根目录）后，启动时本机没有活着的 promptc 就自动拉起 `node scripts/promptc.mjs serve --port 0`（日志写 `~/.wbmux/promptc-serve.log`），每 5 秒守护补拉，退出时停掉自己拉起的那个；用户手动起的 `promptc serve` 探活能通过就永远不碰。于是只开 wbmux 即可点亮印谱。
 - 展示：`internal/inject/panel.go` 的 `wbmux-seal-pop`，440×620，`allow="clipboard-write"`，与主弹层互斥，收起时连 iframe 移出 DOM。
 - 动作：页面走 HTTP 模式；投递落剪贴板 + outbox。
