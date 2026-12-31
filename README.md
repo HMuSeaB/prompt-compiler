@@ -32,6 +32,7 @@
 - examples/ui-deslop/ — 视觉包：页面去 AI 味与降噪重构（业务不动，砍掉渐变/套娃/徽章噪点，联动 `design-vault`）
 - examples/carte-blanche/ — 单文件小包：「用你觉得最美的方式，做任何你想做的东西」（零约束盲创）
 - examples/thinking-models/ — 思维模型透镜包：18 个切换思考模式的经典 Prompt（5 类症状速查 + 5 组双模型组合）
+- examples/conviction-check/ — 日常包：高确信推荐与承担（逼模型给唯一主推荐 + 确信度 + 翻车条件，原句来自 @poteto 的「愿意为这些决定冒生命危险吗」）
 
 ## 双面板协作：MCP 面板《画布与透镜》与右缘侧笺《印谱》
 
