@@ -13,7 +13,7 @@ import {
   writeProofState,
   clearProofState
 } from '../lib/proof.mjs';
-import { startServer } from '../lib/serve.mjs';
+import { startServer, findRunning } from '../lib/serve.mjs';
 
 // 包扫描与压印读写在 lib/，这里只做参数解析与终端输出。
 // MCP 面板（mcp/server.mjs）与本地服务（lib/serve.mjs）共用同一份实现。
@@ -182,6 +182,16 @@ function openBrowser(url) {
 }
 
 async function cmdServe(args, options = {}) {
+  // `ui` 复用已在运行的实例（例如 wbmux 托管的那一个），不重复起服务抢 run.json。
+  if (options.open) {
+    const running = await findRunning();
+    if (running) {
+      console.log(`promptc 已在运行：${running}`);
+      console.log('复用现有实例打开浏览器（未新起服务）。');
+      openBrowser(running);
+      return;
+    }
+  }
   const portFlag = parseFlag(args, '--port');
   const port = portFlag === '' ? 0 : Number(portFlag);
   if (!Number.isInteger(port) || port < 0 || port > 65535) {

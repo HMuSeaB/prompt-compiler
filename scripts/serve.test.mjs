@@ -4,7 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { startServer } from '../lib/serve.mjs';
+import os from 'node:os';
+import path from 'node:path';
+import { startServer, findRunning } from '../lib/serve.mjs';
 import { PROOF_STATE_PATH } from '../lib/proof.mjs';
 import { scanPackages } from '../lib/packages.mjs';
 
@@ -139,4 +141,23 @@ test('未知路径 404，方法不符 405', async () => {
   assert.equal(nf.status, 404);
   const nm = await fetch(`${handle.origin}/api/packages?t=${handle.token}`, { method: 'POST' });
   assert.equal(nm.status, 405);
+});
+
+test('findRunning 探活 run.json：活→URL；错令牌/坏文件/非回环→空', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptc-run-'));
+  const runPath = path.join(dir, 'run.json');
+
+  fs.writeFileSync(runPath, JSON.stringify({ url: handle.url, origin: handle.origin, token: handle.token, pid: process.pid }));
+  assert.equal(await findRunning(runPath), handle.url);
+
+  fs.writeFileSync(runPath, JSON.stringify({ url: handle.url, origin: handle.origin, token: 'wrong', pid: 1 }));
+  assert.equal(await findRunning(runPath), '', '错令牌应探活失败');
+
+  fs.writeFileSync(runPath, JSON.stringify({ url: 'http://10.0.0.9:1/ui/atelier?t=x', origin: 'http://10.0.0.9:1', token: 'x' }));
+  assert.equal(await findRunning(runPath), '', '非回环地址应拒绝');
+
+  fs.writeFileSync(runPath, '{not json');
+  assert.equal(await findRunning(runPath), '', '坏 JSON 应返回空串');
+
+  assert.equal(await findRunning(path.join(dir, 'missing.json')), '', '缺文件应返回空串');
 });

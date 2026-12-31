@@ -57,7 +57,12 @@ node scripts/promptc.mjs ui                    # 启动数据面并在默认浏�
 
 `brief <id>` 输出即 `examples/<id>/brief.md` 原文，末尾不附加任何提示，适合直接喂给任意 CLI agent、管道或脚本；未知包退出码 1 并在 stderr 列出可用包。
 
-Windows 上也可以直接双击仓库根目录的 `promptc-serve.bat`：它切到脚本所在目录后运行 `node scripts\promptc.mjs serve %*`（可带 `--port N`），窗口常驻，`Ctrl+C` 停止，找不到 Node 时给出提示。`.bat` 以 GB18030 + CRLF 存储，`.gitattributes` 固定 `*.bat text eol=crlf`。
+Windows 上可以直接双击仓库根目录的两个 bat（都切到脚本所在目录、检查 node、非零退出时停留）：
+
+- `promptc-serve.bat` — 运行 `node scripts\promptc.mjs serve %*`（可带 `--port N`），只起本地数据面，窗口常驻，`Ctrl+C` 停止。
+- `promptc-ui.bat` — 运行 `node scripts\promptc.mjs ui %*`：有存活的 promptc（例如 wbmux 托管的那一个）就复用并直接打开默认浏览器，没有才新起服务再打开。
+
+`.bat` 以 GB18030 + CRLF 存储，`.gitattributes` 固定 `*.bat text eol=crlf`。
 
 ### 本地数据面（非 MCP 宿主）
 
