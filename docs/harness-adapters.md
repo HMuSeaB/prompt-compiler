@@ -75,7 +75,7 @@ promptc 的包数据与面板不绑定任何宿主。宿主只负责三件事：
 WorkBuddy 插件包规范读 `.codebuddy-plugin/plugin.json` 与根目录 `mcp.json`（不是根 `plugin.json` / `mcp_config.json`——那两份给 Antigravity）：
 
 - 清单：`.codebuddy-plugin/plugin.json` 声明 `extensions["ai.workbuddy"].connectors[]` 里 `atelier`（`id: promptc.atelier`，`provider: promptc`，无需授权）；`mcp.json` 以 `type: "stdio"` 跑 `node ${PLUGIN_ROOT}/mcp/server.mjs`。前提是本机有 Node。
-- 安装：`node scripts/install-wb.mjs` 在 `$WORKBUDDY_CONFIG_DIR/plugins/marketplaces/workbuddy-plugins-local/promptc` 建目录联接（junction / symlink）指向仓库，并写入同市场 `marketplace.json`；重启 WorkBuddy 后在「插件市场 → 本地」安装。插件目录名必须等于清单 `name`（`promptc`），所以不要直接把 `prompt-compiler` 目录当插件根用。
+- 安装：`node scripts/install-wb.mjs` 把插件复制到 `$WORKBUDDY_CONFIG_DIR/plugins/marketplaces/workbuddy-plugins-local/promptc`（重跑即更新），并写入同市场 `marketplace.json`；重启 WorkBuddy 后在「插件市场 → 我的 → 我创建的」找到「印谱 · 提示词编译器」点安装（首页/发现页只列市场插件，安装前 MCP 服务管理里也不会出现 atelier）。插件目录名必须等于清单 `name`（`promptc`），所以不要直接把 `prompt-compiler` 目录当插件根用。
 - 工具（不依赖宿主 UI，WorkBuddy 不支持 MCP Apps 也能用）：`promptc_list` 列包、`promptc_brief { id }` 返回 `examples/<id>/brief.md` 原文、`promptc_read { id, file? }` 列文件或读单个文件（仅限 `KNOWN_PKG_FILES`）。`open_atelier` 保留给 MCP Apps 宿主，在 WorkBuddy 里只回一段说明文本。
 - 技能路由：`skills/promptc-packs/SKILL.md` 覆盖「按 xxx brief 的规范执行」「用印谱里的 xxx」「prompt-compiler/examples/…」等说法，要求先调 `promptc_brief` 或读 `../../examples/<id>/brief.md`，不要全盘搜索 `brief.md`。`compile-prompts` / `carte-blanche` / `thinking-models` 三个技能也在同一插件里随装随用。
 - 侧栏面板：WorkBuddy 没有 MCP Apps 内嵌通道，面板仍走下面的 wbmux 注入面板（或浏览器 `promptc ui`）。

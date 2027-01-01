@@ -90,7 +90,7 @@ Windows 上可以直接双击仓库根目录的两个 bat（都切到脚本所�
 node scripts/install-wb.mjs
 ```
 
-脚本在 `%WORKBUDDY_CONFIG_DIR%`（默认 `~/.workbuddy`）的 `plugins/marketplaces/workbuddy-plugins-local/promptc` 建目录联接指向本仓库，并把插件写进同市场的 `.codebuddy-plugin/marketplace.json`。重启 WorkBuddy 后打开「插件市场 → 本地」，安装「印谱 · 提示词编译器」。装好后：
+脚本把插件复制到 `%WORKBUDDY_CONFIG_DIR%`（默认 `~/.workbuddy`）的 `plugins/marketplaces/workbuddy-plugins-local/promptc`，并写进同市场的 `.codebuddy-plugin/marketplace.json`（重跑脚本即更新）。重启 WorkBuddy 后打开「插件市场」→「我的」tab →「我创建的」分区，找到「印谱 · 提示词编译器」点「安装」（插件市场首页只列市场插件，不列本地创建的插件；安装前「MCP 服务管理」里也不会出现它）。装好后：
 
 - 连接器 `atelier` 提供 `promptc_list` / `promptc_brief` / `promptc_read`：agent 直接拿包清单与 brief 原文，**不需要知道仓库装在哪，也不用搜文件**；
 - 技能 `promptc-packs` 负责路由：用户说「按 refactor-safe 的规范执行」或贴出 `prompt-compiler/examples/refactor-safe/brief.md` 时，agent 先取该包 `brief.md` 原文再执行；

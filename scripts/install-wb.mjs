@@ -119,6 +119,7 @@ writeJsonAtomic(marketplaceManifest, market);
 
 console.log('');
 console.log('下一步：');
-console.log(`  1. 重启 WorkBuddy（或重载插件），打开「插件市场 → 本地 / ${MARKETPLACE_NAME}」`);
-console.log('  2. 找到「印谱 · 提示词编译器」点安装；安装后在对话里说「按 refactor-safe 的规范执行」，');
-console.log('     或让 agent 调 promptc_list / promptc_brief 即可，不需要手打仓库路径。');
+console.log('  1. 重启 WorkBuddy（或重载插件），打开「插件市场」→ 切到「我的」tab →「我创建的」分区');
+console.log('  2. 找到「印谱 · 提示词编译器」点「安装」（插件市场首页/发现页只列市场插件，不列本地创建的插件）');
+console.log('  3. 安装后「MCP 服务管理」里才会出现 atelier（工具 promptc_list / promptc_brief / promptc_read）；');
+console.log('     之后在对话里说「按 refactor-safe 的规范执行」即可，不需要手打仓库路径。');
