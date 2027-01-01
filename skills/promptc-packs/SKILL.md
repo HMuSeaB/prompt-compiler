@@ -37,6 +37,7 @@ description: promptc（印谱）提示词包索引与读取。当用户说「按
 | designnokoto-reference | 日式官网视觉参考检索 |
 | doc-distill | 长文与日志高密度提炼 |
 | eval-check | 按 rubric 严审上一轮输出 |
+| image-edit-guard | AI 局部改图像素漂移检测与羽化回贴门禁 |
 | plan-before-code | 动手前最小方案对齐 |
 | prompt-polish | 提示词代写与削薄 |
 | refactor-safe | 零行为变更安全重构 |
