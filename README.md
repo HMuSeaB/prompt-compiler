@@ -11,12 +11,15 @@
 ## 结构
 
 - plugin.json / mcp_config.json / mcp/ — 插件清单与零依赖侧栏面板（MCP App `画布与透镜`）：在侧边栏 `+` 菜单常驻空白试纸、活字压印进程、自动扫盘的印谱标本与十八透镜册页，支持分类筛选、原地展开正文/复制、预览落版或夹入输入框（配套的 Antigravity 右缘可收缩悬浮侧笺《印谱》位于 `zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`）
+- .codebuddy-plugin/plugin.json / mcp.json / ai.workbuddy/assets/icon.svg — WorkBuddy 本地插件清单与连接器声明：连接器 `atelier` 以 stdio 方式跑 `node ${PLUGIN_ROOT}/mcp/server.mjs`，向 agent 暴露 `promptc_list` / `promptc_brief` / `promptc_read` 三个纯文本工具（外加 MCP Apps 宿主的 `open_atelier`），装在哪都能直接读包，不靠 agent 搜文件
+- scripts/install-wb.mjs — WorkBuddy 一键安装：把本仓库以目录联接挂进 `workbuddy-plugins-local` 市场并写入 `marketplace.json`
 - lib/ — 共享核心：`packages.mjs`（examples/* 扫描 / 分层 / 正文）、`proof.mjs`（.proof-state.json 读写）、`serve.mjs`（本地数据面）；MCP 壳、CLI 与 serve 共用同一份实现
 - scripts/promptc.mjs — 零依赖本地 CLI 工具：`list`（清单与成熟度）、`lint`（包格式与硬/软约束校验）、`init <name> [--full]`（一键生成 2/6 文件骨架）、`proof`（写入 `.proof-state.json` 驱动侧栏活字压印区）、`brief <id>`（只向 stdout 输出 brief.md，给任意 CLI agent / 管道）、`serve` / `ui`（启动本地数据面，给非 MCP 宿主用）
 - docs/design.md — 项目设计：定位、输出包格式、迭代闭环、分期
 - docs/harness-adapters.md — 宿主接入契约：本地数据面路由、能力矩阵、降级链、新增 harness 清单
 - docs/how-to-write-prompts.md — 方法来源：Anthropic《The prompting playbook》视频整理；通用提示词方法，设计/手感类任务先看开头「适用边界」
 - skills/compile-prompts/ — 核心 skill：把粗糙意图或翻车记录编译成可迭代提示词包
+- skills/promptc-packs/ — 提示词包索引 skill：用户说「按 xxx brief 的规范执行」「用印谱里的 xxx」「prompt-compiler/examples/…」时先读它，直接调 `promptc_brief` 或读 `../../examples/<id>/brief.md`，不搜索文件系统
 - skills/carte-blanche/ — 零输入斜杠入口 `/carte-blanche`：自动感知当前对话上下文（接手当前话题 / 二轮换介质破套路 / 空白盲创）
 - skills/thinking-models/ — 零输入斜杠入口 `/thinking-models`：自动诊断当前对话卡点，从 18 个经典思维模型中挑 1-2 把刀直接切入
 - examples/cinemagraph/ — 完整案例（L3）：シネマグラフ生图模子（v0 3/9 → v1 9/9，含 v2 动效）
@@ -77,9 +80,25 @@ Windows 上可以直接双击仓库根目录的两个 bat（都切到脚本所�
 | `POST/GET /api/dispatch` | 投递 outbox：页面把「投递」意图记下，宿主壳可取走 |
 | `GET /api/health` | 探活 |
 
-地址写在 `~/.promptc/run.json`（`url / origin / port / token / pid / repoRoot`），宿主壳按这个文件发现服务并探活。面板在 ≤460px 窄栏下自动单列堆叠。**已接入**：wbmux 注入面板（默认关闭——在 `~/.wbmux/config.json` 配了 `promptcDir` 才启用：顶栏 `wbmux` 胶囊旁多出朱红「印谱」胶囊与 440×620 弹层，并随 wbmux 自动托管 `promptc serve`，只开 wbmux 即可；promptc 未运行时胶囊半透明、点击给提示；未配置时 wbmux 完全不生成印谱入口）；浏览器 `promptc ui`；任意 CLI agent 走 `brief`。完整的宿主能力矩阵、降级链与新增 harness 清单见 [docs/harness-adapters.md](docs/harness-adapters.md)。接口与 CLI 回归：`node --test scripts/serve.test.mjs scripts/brief.test.mjs`。
+地址写在 `~/.promptc/run.json`（`url / origin / port / token / pid / repoRoot`），宿主壳按这个文件发现服务并探活。面板在 ≤460px 窄栏下自动单列堆叠。**已接入**：wbmux 注入面板（默认关闭——在 `~/.wbmux/config.json` 配了 `promptcDir` 才启用：顶栏 `wbmux` 胶囊旁多出朱红「印谱」胶囊与 440×620 弹层，并随 wbmux 自动托管 `promptc serve`，只开 wbmux 即可；promptc 未运行时胶囊半透明、点击给提示；未配置时 wbmux 完全不生成印谱入口）；浏览器 `promptc ui`；任意 CLI agent 走 `brief`。完整的宿主能力矩阵、降级链与新增 harness 清单见 [docs/harness-adapters.md](docs/harness-adapters.md)。接口与 CLI 回归：`node --test scripts/serve.test.mjs scripts/brief.test.mjs scripts/mcp.test.mjs`。
 
-## 一键免输提示词（装为全局插件）
+## 安装到各宿主
+
+### WorkBuddy（本地插件，推荐）
+
+```powershell
+node scripts/install-wb.mjs
+```
+
+脚本在 `%WORKBUDDY_CONFIG_DIR%`（默认 `~/.workbuddy`）的 `plugins/marketplaces/workbuddy-plugins-local/promptc` 建目录联接指向本仓库，并把插件写进同市场的 `.codebuddy-plugin/marketplace.json`。重启 WorkBuddy 后打开「插件市场 → 本地」，安装「印谱 · 提示词编译器」。装好后：
+
+- 连接器 `atelier` 提供 `promptc_list` / `promptc_brief` / `promptc_read`：agent 直接拿包清单与 brief 原文，**不需要知道仓库装在哪，也不用搜文件**；
+- 技能 `promptc-packs` 负责路由：用户说「按 refactor-safe 的规范执行」或贴出 `prompt-compiler/examples/refactor-safe/brief.md` 时，agent 先取该包 `brief.md` 原文再执行；
+- 斜杠入口 `/carte-blanche`、`/thinking-models` 与 `compile-prompts` 技能随插件一起可用。
+
+前提：本机有 Node（`mcp.json` 以 `node` 启动 MCP 服务，客户端不托管运行时）。WorkBuddy 不支持 MCP Apps 内嵌面板，侧栏《画布与透镜》请走 wbmux 注入面板（配 `promptcDir`）或 `node scripts/promptc.mjs ui` 在浏览器打开。
+
+### Antigravity / Gemini 插件目录
 
 把本仓库联接到客户端插件目录后，在任意对话输入框敲 `/` 点选 `/carte-blanche` 或 `/thinking-models`（或点插件卡片上的按钮），无需再打字，模型会自动读取当前对话上下文匹配执行：
 

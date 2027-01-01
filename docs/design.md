@@ -1,6 +1,6 @@
 # 提示词编译器（promptc）项目设计
 
-状态：v0.4，2026-12-29。已从 MVP 演进为「compile-prompts 核心 skill + 13 个分层提示词包 + 零依赖 CLI 工具链 + 双面板交互入口（MCP App《画布与透镜》与右缘侧笺《印谱》）」。项目名 promptc / skill 名 compile-prompts 沿用。
+状态：v1.0，2027-01-01。已从 MVP 演进为「compile-prompts 核心 skill + 14 个分层提示词包 + 零依赖 CLI 工具链 + 双面板交互入口（MCP App《画布与透镜》与右缘侧笺《印谱》）+ WorkBuddy 本地插件（MCP stdio 工具 promptc_list / promptc_brief / promptc_read 与 promptc-packs 索引技能）」。项目名 promptc / skill 名 compile-prompts 沿用。
 
 ## 一句话定义
 

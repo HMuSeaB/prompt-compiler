@@ -6,6 +6,7 @@ description: Context-adaptive mental model lens ("18 个切换思考模式的经
 # Thinking Models — Context-Adaptive Cognitive Lens
 
 Source package: [examples/thinking-models/brief.md](../../examples/thinking-models/brief.md), acceptance rules: [examples/thinking-models/rubric.md](../../examples/thinking-models/rubric.md).
+(Relative to this file, packages are at `../../examples/<id>/`; read via the `promptc_brief` MCP tool or directly — do not search the filesystem.)
 
 ## How to run
 

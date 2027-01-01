@@ -10,7 +10,7 @@ promptc 的包数据与面板不绑定任何宿主。宿主只负责三件事：
 | 数据 | `examples/*`、`.proof-state.json` | 提示词包与压印状态，唯一事实源 |
 | 核心库 | `lib/packages.mjs`、`lib/proof.mjs` | 扫描 / 分层 / 正文、压印读写；唯一实现 |
 | 本地数据面 | `lib/serve.mjs`（`promptc serve`） | 只绑回环的 HTTP 服务，给非 MCP 宿主用 |
-| MCP 壳 | `mcp/server.mjs` | MCP Apps 协议握手；`resources/read` 注入 boot，`tools/list` 只暴露 `open_atelier` |
+| MCP 壳 | `mcp/server.mjs` | MCP Apps 协议握手；`resources/read` 注入 boot，`tools/list` 暴露 `open_atelier` 与纯文本工具 `promptc_list` / `promptc_brief` / `promptc_read` |
 | 面板 | `mcp/atelier.html` | 同一份页面，双 boot 源、自适应窄栏 |
 | 宿主适配器 | 各宿主仓库各自一份薄壳 | 发现地址、挂 iframe、回传动作、降级 |
 
@@ -19,6 +19,7 @@ promptc 的包数据与面板不绑定任何宿主。宿主只负责三件事：
 | 宿主 | 数据来源 | 夹入 / 透镜 | 投递 | 写回 | 发现方式 |
 |---|---|---|---|---|---|
 | Antigravity（MCP Apps 宿主） | `resources/read` 注入 `window.__PROMPTC_BOOT__` | `ui/update-model-context` | `ui/message` | 不变 | MCP 配置 `mcp_config.json` |
+| WorkBuddy（本地插件，`.codebuddy-plugin/plugin.json` + `mcp.json`） | MCP stdio 工具 `promptc_list` / `promptc_brief` / `promptc_read`（直接读 `examples/`） | 无面板；由技能 `promptc-packs` 把用户指令路由到 `promptc_brief` | 无 | 无 | `mcp.json` 连接器 `atelier`（`node ${PLUGIN_ROOT}/mcp/server.mjs`）+ 技能 `promptc-packs` |
 | WorkBuddy + wbmux 注入面板（v25+，配 promptcDir 才启用） | `promptc serve` 注入 boot（`__PROMPTC_HTTP__`） | 回落为投递（剪贴板 + outbox） | 剪贴板 + `POST /api/dispatch` | `POST /api/proof` 可用，界面暂未写 | 读 `~/.promptc/run.json` + `/api/health` 探活 |
 | 浏览器（`promptc ui`） | 同上 | 回落为投递 | 剪贴板 + outbox | 同上 | 终端直接打开 `/ui/atelier?t=` |
 | 任意 CLI agent / 管道 | `promptc brief <id>`（stdout） | 无 | 无 | 无 | 直接调命令 |
@@ -69,7 +70,17 @@ promptc 的包数据与面板不绑定任何宿主。宿主只负责三件事：
 
 `plugin.json` + `mcp_config.json` 声明 `mcp/server.mjs`。工具 `open_atelier` 带 `_meta.ui.resourceUri = ui://promptc/atelier.html` 与 `com.google.antigravity/ui.entrypoints[type=aux_pane]`；`resources/read` 返回注入 boot 的 HTML。另有仓库外的右缘侧笺（Antigravity 主题补丁 chunk），不属本契约，也不可移植。
 
-### 2. WorkBuddy · wbmux 注入面板
+### 2. WorkBuddy · 本地插件（MCP stdio，默认路径）
+
+WorkBuddy 插件包规范读 `.codebuddy-plugin/plugin.json` 与根目录 `mcp.json`（不是根 `plugin.json` / `mcp_config.json`——那两份给 Antigravity）：
+
+- 清单：`.codebuddy-plugin/plugin.json` 声明 `extensions["ai.workbuddy"].connectors[]` 里 `atelier`（`id: promptc.atelier`，`provider: promptc`，无需授权）；`mcp.json` 以 `type: "stdio"` 跑 `node ${PLUGIN_ROOT}/mcp/server.mjs`。前提是本机有 Node。
+- 安装：`node scripts/install-wb.mjs` 在 `$WORKBUDDY_CONFIG_DIR/plugins/marketplaces/workbuddy-plugins-local/promptc` 建目录联接（junction / symlink）指向仓库，并写入同市场 `marketplace.json`；重启 WorkBuddy 后在「插件市场 → 本地」安装。插件目录名必须等于清单 `name`（`promptc`），所以不要直接把 `prompt-compiler` 目录当插件根用。
+- 工具（不依赖宿主 UI，WorkBuddy 不支持 MCP Apps 也能用）：`promptc_list` 列包、`promptc_brief { id }` 返回 `examples/<id>/brief.md` 原文、`promptc_read { id, file? }` 列文件或读单个文件（仅限 `KNOWN_PKG_FILES`）。`open_atelier` 保留给 MCP Apps 宿主，在 WorkBuddy 里只回一段说明文本。
+- 技能路由：`skills/promptc-packs/SKILL.md` 覆盖「按 xxx brief 的规范执行」「用印谱里的 xxx」「prompt-compiler/examples/…」等说法，要求先调 `promptc_brief` 或读 `../../examples/<id>/brief.md`，不要全盘搜索 `brief.md`。`compile-prompts` / `carte-blanche` / `thinking-models` 三个技能也在同一插件里随装随用。
+- 侧栏面板：WorkBuddy 没有 MCP Apps 内嵌通道，面板仍走下面的 wbmux 注入面板（或浏览器 `promptc ui`）。
+
+### 3. WorkBuddy · wbmux 注入面板
 
 wbmux 通过客户端调试端口（CDP）把顶栏托盘注入渲染进程，与 wbmux 自己的胶囊并排一颗「印谱」胶囊：
 
@@ -81,11 +92,11 @@ wbmux 通过客户端调试端口（CDP）把顶栏托盘注入渲染进程，�
 - 未接：wbmux 读 `/api/dispatch` 并用 CDP 写 WorkBuddy 输入框（增强项）；界面侧 `POST /api/proof`。
 - 联动细节（托管启动链、`promptcDir` 配置、排障、上下文长度与缓存）见 wbmux 仓库 `docs/PROMPTC-INTEGRATION.md`。
 
-### 3. 浏览器
+### 4. 浏览器
 
 `promptc ui [--port N]`：起本地服务并打开默认浏览器。只读浏览 + 剪贴板投递。
 
-### 4. 任意 CLI agent
+### 5. 任意 CLI agent
 
 `node scripts/promptc.mjs brief <id>` 把该包的 `brief.md` 原文写到 stdout，无任何装饰文字，可直接被管道、脚本或 agent 当上下文读入。其他包文件通过 `GET /api/packages/:id` 或直接读 `examples/<id>/`。
 
@@ -97,7 +108,7 @@ wbmux 通过客户端调试端口（CDP）把顶栏托盘注入渲染进程，�
 4. **动作回路**：有原生「写入上下文 / 发消息」就走原生；没有就用 outbox + 剪贴板。需要更强投递（例如写对方输入框）由宿主壳自己消费 `GET /api/dispatch` 实现。
 5. **失效与重连**：把 promptc 地址纳入宿主自己的注入/缓存标记，地址变化即重载 iframe；宿主刷新或重启后重新发现。
 6. **不复制前端**：不要 fork `atelier.html` 或重写包扫描；缺什么就加到 `lib/` 与 `/api/*`，所有宿主一起受益。
-7. **验收**：`node --test scripts/serve.test.mjs`、`node --test scripts/brief.test.mjs` 通过；窄屏（≤460px）与 `promptc serve` 停启后的降级各走一遍。
+7. **验收**：`node --test scripts/serve.test.mjs`、`node --test scripts/brief.test.mjs`、`node --test scripts/mcp.test.mjs` 通过；窄屏（≤460px）与 `promptc serve` 停启后的降级各走一遍。
 
 ## 边界
 

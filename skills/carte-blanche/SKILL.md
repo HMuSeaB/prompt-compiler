@@ -6,6 +6,7 @@ description: Zero-prompt context-adaptive aesthetic creation ("用你觉得最�
 # Carte Blanche — Context-Adaptive Free Creation
 
 Brief sources: [examples/carte-blanche/brief.md](../../examples/carte-blanche/brief.md) and [examples/beautiful-default/brief.md](../../examples/beautiful-default/brief.md).
+(Relative to this file, packages are at `../../examples/<id>/`; read via the `promptc_brief` MCP tool or directly — do not search the filesystem.)
 
 ## Context-adaptive routing (when invoked with empty or minimal input)
 

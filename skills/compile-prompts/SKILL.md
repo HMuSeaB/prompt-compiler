@@ -8,6 +8,10 @@ description: Compile a rough intent, an old prompt, or a failure record into an 
 Design source: [docs/design.md](../../docs/design.md), method notes
 [docs/how-to-write-prompts.md](../../docs/how-to-write-prompts.md).
 
+Prompt packages live under the plugin root `examples/` (relative to this file:
+`../../examples/<id>/`). Read one via the `promptc_brief` / `promptc_read` MCP tools
+or directly from `../../examples/<id>/brief.md`; do not search the filesystem for it.
+
 ## Inputs
 
 Collect what exists, do not block on all of it: one-line intent, old prompt,
