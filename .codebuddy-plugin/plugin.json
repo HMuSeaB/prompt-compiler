@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "promptc",
+  "version": "1.0.0",
+  "description": "可迭代提示词包编译器：列出并读取 examples/ 下的提示词包（brief / rubric / system / contract / evals / CHANGELOG），附带 /carte-blanche、/thinking-models 入口与提示词包索引技能。",
+  "keywords": [
+    "promptc",
+    "prompt-compiler",
+    "prompts",
+    "提示词",
+    "印谱"
+  ],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "印谱 · 提示词编译器",
+          "en": "promptc · Prompt Compiler"
+        },
+        "description": {
+          "zh": "提示词包编译器：按 brief / rubric / system 等分层包管理与调用提示词，支持 /carte-blanche 与 /thinking-models。",
+          "en": "Prompt package compiler: list and read layered prompt packages (brief, rubric, system, contract, evals) with /carte-blanche and /thinking-models entries."
+        }
+      },
+      "connectors": [
+        {
+          "id": "promptc.atelier",
+          "name": "atelier",
+          "displayName": {
+            "zh": "印谱",
+            "en": "Promptc Atelier"
+          },
+          "description": {
+            "zh": "列出、读取 promptc 提示词包（promptc_list / promptc_brief / promptc_read），无需授权。",
+            "en": "List and read promptc packages (promptc_list / promptc_brief / promptc_read). No authorization required."
+          },
+          "provider": "promptc"
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "name": "promptc",
   "displayName": "promptc · 画布与透镜",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "logo": "assets/logo.svg",
   "description": "可迭代提示词包编译器（compile-prompts），附带侧栏「画布与透镜」册页（自动扫描仓库提示词包、实时活字压印进程、空白画布 /carte-blanche 与 18 思维模型透镜 /thinking-models）。",
   "suggestedPrompts": [
