@@ -100,7 +100,7 @@ wbmux 通过客户端调试端口（CDP）把顶栏托盘注入渲染进程，�
 - 发现：`internal/promptc`（`~/.promptc/run.json` + `/api/health`）；守护每 3 秒现查，把 promptc 启用状态与地址纳入注入标记 `TagFor(embedURL, promptcEnabled, promptcURL)`——promptc 重启换端口/令牌或启停时自动重注入。
 - 托管（免手动启动 promptc）：wbmux 的 `config.json` 设 `promptcDir`（prompt-compiler 根目录）后，启动时本机没有活着的 promptc 就自动拉起 `node scripts/promptc.mjs serve --port 0`（日志写 `~/.wbmux/promptc-serve.log`），每 5 秒守护补拉，退出时停掉自己拉起的那个；用户手动起的 `promptc serve` 探活能通过就永远不碰。于是只开 wbmux 即可点亮印谱。
 - 展示：`internal/inject/panel.go` 的 `wbmux-seal-pop`，440×620，`allow="clipboard-write"`，与主弹层互斥，收起时连 iframe 移出 DOM。
-- 动作：页面走 HTTP 模式（`__PROMPTC_HTTP__`）；点「投递 →」向 `POST /api/dispatch` 写 outbox，同时 `navigator.clipboard.writeText` 把指令复制到剪贴板（toast 提示「已复制指令（粘贴即跑）」），需用户在对话框粘贴并发送。
+- 动作：页面走 HTTP 模式（`__PROMPTC_HTTP__`）；点「投递 →」向 `POST /api/dispatch` 写 outbox，同时 `navigator.clipboard.writeText` 把指令复制到剪贴板（toast 提示「已复制指令（粘贴即跑）」），需用户在对话框粘贴并发送。对 `/thinking-models`、`/carte-blanche` 开头的文本，`dispatchPrompt` 里的 `slashToSkillPrompt` 会把剪贴板与 outbox 内容改写为显式「请调用 Skill 工具加载并执行技能 `<name>`」的自然语言指令（MCP `ui/message` 仍投原始斜杠），避免宿主输入框把 Ctrl+V 粘贴的裸斜杠当纯文本而不触发技能加载。
 - 斜杠生效前提：`/thinking-models`、`/carte-blanche` 属于 WorkBuddy 技能调用，必须已通过 `install-wb.mjs`（或 `--marketplace` 插件安装）挂载技能并重启 WorkBuddy；否则 WorkBuddy 会把 `/thinking-models` 当普通文本接收。
 - 未接：wbmux 侧消费 `/api/dispatch` 并用 CDP 自动写 WorkBuddy 输入框（代码核实 `internal/` 目前无 `/api/dispatch` 消费方）；界面侧 `POST /api/proof`。
 - 联动细节（托管启动链、`promptcDir` 配置、排障、上下文长度与缓存）见 wbmux 仓库 `docs/PROMPTC-INTEGRATION.md`。

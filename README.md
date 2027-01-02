@@ -99,7 +99,7 @@ node scripts/install-wb.mjs
 注意两点：
 
 - 以后改了仓库里的 `SKILL.md`、新增了技能或移动了仓库位置，重跑一次 `node scripts/install-wb.mjs` 即可同步（`~/.workbuddy/skills/` 里放的是副本，不是实时链接）。
-- wbmux「印谱」弹层（顶栏朱红胶囊，配 `promptcDir` 后由 wbmux 托管 `promptc serve`）里的「投递 →」目前会把指令**复制到剪贴板**，需要粘贴进对话框再发送；必须先跑过上面的 skill 同步并重启 WorkBuddy，否则 `/thinking-models` 会被当成普通文本发出。侧栏《画布与透镜》也可以走 `node scripts/promptc.mjs ui` 在浏览器打开。
+- wbmux「印谱」弹层（顶栏朱红胶囊，配 `promptcDir` 后由 wbmux 托管 `promptc serve`）里的「投递 →」会把指令**复制到剪贴板**，粘贴进对话框发送即可。对 `/thinking-models`、`/carte-blanche` 会自动改写为「请调用 Skill 工具加载并执行技能 …」的自然语言指令，避免宿主输入框把 Ctrl+V 粘贴的裸 `/xxx` 当纯文本而不触发技能；仍建议先跑过上面的 skill 同步并重启 WorkBuddy，确保技能在 WorkBuddy 列表里。侧栏《画布与透镜》也可以走 `node scripts/promptc.mjs ui` 在浏览器打开。
 
 #### 备选：本地插件市场方式（`--marketplace`）
 

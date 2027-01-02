@@ -1327,8 +1327,24 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 1900);
       }
 
+      // 剪贴板/HTTP 投递给的是纯文本，宿主输入框不会把粘贴的 "/xxx" 解析成技能块。
+      // 转成显式点名 Skill 工具的自然语言指令，模型收到后必然走技能加载，而不是当闲聊文本。
+      function slashToSkillPrompt(raw) {
+        if (!raw.startsWith('/thinking-models') && !raw.startsWith('/carte-blanche')) return raw;
+        const sp = raw.indexOf(' ');
+        const cmd = sp === -1 ? raw : raw.slice(0, sp);
+        const args = sp === -1 ? '' : raw.slice(sp + 1).trim();
+        const skill = cmd.slice(1);
+        return (
+          `请调用 Skill 工具加载并执行技能 ${skill}（skill: "${skill}"）` +
+          `${args ? `，参数：${args}` : ''}。` +
+          '严格按该技能的 SKILL.md 规则直接执行，不要解释技能定义，不要只说找不到斜杠命令。'
+        );
+      }
+
       async function dispatchPrompt(text, opts = {}) {
         const targetNew = Boolean(opts.targetNew);
+        const plainText = slashToSkillPrompt(text);
         // 本地数据面模式：把投递意图记进 /api/dispatch 的 outbox，
         // 宿主壳（wbmux 注入面板等）可以取走，不依赖剪贴板。
         if (window.__PROMPTC_HTTP__) {
@@ -1336,7 +1352,7 @@
             fetch(apiUrl('/api/dispatch'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ text, label: opts.label || '', targetNew })
+              body: JSON.stringify({ text: plainText, label: opts.label || '', targetNew })
             }).catch(() => {});
           } catch {}
         }
@@ -1361,10 +1377,10 @@
           }
         }
         try {
-          await navigator.clipboard.writeText(text);
+          await navigator.clipboard.writeText(plainText);
           whisper(`已复制指令（粘贴即跑）· ${opts.label || text}`);
         } catch {
-          whisper(`指令：${text}`);
+          whisper(`指令：${plainText}`);
         }
       }
 
