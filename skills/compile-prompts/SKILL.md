@@ -56,9 +56,12 @@ lead with the look, not the process:
 
 1. Run evals first, several trials per case; a single run proves nothing.
 2. Classify each failure: messy structure / stale patch / missing tool /
-   one-sided trade-off / wrong or missing reference / vague goal.
+   one-sided trade-off / wrong or missing reference / vague goal. Cluster repeated
+   user corrections into one recurring failure mode; turn a one-off slip into an
+   eval case rather than new standing instructions.
 3. Propose one diff for one failure mode, smallest change, with the reason
-   and which eval cases it should move.
+   and which eval cases it should move. Shift mechanical rules left into types,
+   lint, or tests first; keep only irreducible judgment in prompt text.
 4. Human approves before merging a version. Never auto-apply, never auto-publish.
 5. Regression: rerun the full set; report regressions in the same breath as wins.
 
@@ -75,3 +78,7 @@ lead with the look, not the process:
 - No secrets in a prompt package: tokens, cookies and account data stay out,
   variables use placeholders.
 - Keep English terms with Chinese glosses so the user can match English sources.
+- Prompt text must earn its context window: before keeping or expanding a heavy
+  instruction section on logic/code packages, run a small ablation on existing evals
+  plus held-out (full brief vs trimmed brief vs no-pack baseline, several trials)
+  and drop text that adds nothing. Never force this loop onto feel/aesthetic packs.
