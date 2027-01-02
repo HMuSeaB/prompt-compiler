@@ -1,5 +1,10 @@
 # CHANGELOG — cobalt-summer
 
+## v1.1（2027-01-02 滑板变体与跨模型实测）
+- 确认本机 `ImageGen` 默认模型为 **`hy-image-3.5`（Hy Image 3.5 正式版 / 混元图像 3.5）**，原生 2K。此前 A/B 4 张均出自它，不是 Midjourney；它对自然语言「no text」有效但不解析 `--no` CLI 参数。
+- 滑板运动变体同模型实测 2 张（原图与报告在 `D:/4rchive/library/notes/prompt-packs-image-test/`）：第 1 张全身不裁切、双脚踩单板、人物背影清晰锐利、冷暖留白到位（PASS）；第 2 张滑轮被画成 4 个 oversized 大圆柱、双膝站直缺下坡重心（弱 PASS / 结构扣分）。
+- 针对暴露的轮子与重心问题，滑板变体句补入 `both feet on a single longboard with realistic skateboard geometry and small wheels, knees slightly bent, anatomically accurate limbs`，并把原 `extremely low rear tracking` 降为 `low rear tracking`（2 张均未形成明显贴地追拍，过强的极低位反而易抢人物比例）。
+
 ## v1（2027-01-02 实测 A/B 修订）
 - 触发：thinking-models（魔鬼代言人 + 可证伪）审查指出 v0 在「生成端锁死数字比例、验收端又说数字不算数」上自相矛盾，且零实跑出图。随后用 ImageGen 默认模型对「海边车站 + 短发女孩」场景跑了 2 组 × 2 张对照（原图与评分报告在 `D:/4rchive/library/notes/cobalt-summer-ab/`，B 相对 A 仅改末尾否定词）。
 - 实测证据（样本量小 n=2/组，只当证伪线索不当统计定律）：

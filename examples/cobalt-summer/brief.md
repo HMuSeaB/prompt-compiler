@@ -20,6 +20,6 @@ Quiet solitude, bittersweet nostalgia, fleeting beauty of youth, cinematic still
 
 参数与迭代（不进生图正文）：
 - **参数起步参考（勿照抄）**：Midjourney 可尾部加 `--ar 9:16 --stylize 300 --chaos 5`（怕路人再补 `--no crowds`）；正文已带防文字水印句，不要再叠一套 `--no text` 以免重复占权重。换其他模型删掉 `--` 参数，在界面里选 9:16；构图比例（如人物约占画面 1/5）只是参考起点，正文已用「全身完整不裁切 + 天空留白」锚定尺度。
-- **运动变体（滑板/骑行）**：把镜头句换成 `18mm ultra-wide-angle lens, extremely low rear tracking perspective close to the road, subtle Dutch angle, directional motion blur on the road and grass while the character and board stay sharp, believable weight on a single longboard`，暖色点缀与风向保留。
+- **运动变体（滑板/骑行）**：把镜头句换成 `18mm ultra-wide-angle lens, low rear tracking perspective close to the road, subtle Dutch angle, directional motion blur on the road while the character and board stay sharp, knees slightly bent, both feet on a single longboard with realistic skateboard geometry and small wheels, anatomically accurate limbs`，场景/人物槽位同步换成沿海下坡路 + T 恤短裤（已在 `hy-image-3.5` 实测校准），暖色点缀与风向保留。
 - **迭代顺序**：先只看构图与留白 → 再调冷暖比例与光影 → 满意后用参考图锁人物、每次只改 1 个变量 → 手/脚/关节/透视错用局部重绘修，不重抽已满意的构图 → 最后放大。
 - **出处**：提炼自 [@Zidanstudio777 长文](https://x.com/i/article/2139180306527875072)（作者声明提示词可自由使用无需署名），比例与焦段均为参考起点而非铁律。
