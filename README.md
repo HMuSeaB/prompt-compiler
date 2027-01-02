@@ -23,6 +23,7 @@
 - skills/carte-blanche/ — 零输入斜杠入口 `/carte-blanche`：自动感知当前对话上下文（接手当前话题 / 二轮换介质破套路 / 空白盲创）
 - skills/thinking-models/ — 零输入斜杠入口 `/thinking-models`：自动诊断当前对话卡点，从 18 个经典思维模型中挑 1-2 把刀直接切入
 - examples/cinemagraph/ — 完整案例（L3）：シネマグラフ生图模子（v0 3/9 → v1 9/9，含 v2 动效）
+- examples/cobalt-summer/ — 视觉包（L1）：盛夏钴蓝治愈系二次元电影感生图（提炼自 @Zidanstudio777 长文：风格分工 + 冷暖比例 + 小人物留白 + 统一风向）
 - examples/designnokoto-reference/ — 完整案例（L2）：日式官网视觉参考检索（要风格不要规范，参考卡直接进 design-vault）
 - examples/beautiful-default/ — 单文件小包：「用你觉得最美的方式做」（人定题、模型定美感）
 - examples/prompt-polish/ — 日常包：提示词代写与削薄（把粗糙需求改写成「目标 + 硬边界 + 事实锚点 + 验收标准」）

@@ -32,6 +32,7 @@ description: promptc（印谱）提示词包索引与读取。当用户说「按
 | bug-minimal | 排 Bug：先最小复现，再根因修复 |
 | carte-blanche | 零约束空白画布盲创 |
 | cinemagraph | シネマグラフ生图模子（静帧 → 动效） |
+| cobalt-summer | 盛夏钴蓝治愈系二次元电影感生图（小人物留白 + 冷暖比例 + 统一风向） |
 | code-review | 最小噪音代码审查，只抓真缺陷 |
 | conviction-check | 高确信推荐与承担，逼唯一主推荐 |
 | designnokoto-reference | 日式官网视觉参考检索 |
