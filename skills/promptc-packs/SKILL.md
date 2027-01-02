@@ -39,8 +39,11 @@ description: promptc（印谱）提示词包索引与读取。当用户说「按
 | doc-distill | 长文与日志高密度提炼 |
 | eval-check | 按 rubric 严审上一轮输出 |
 | image-edit-guard | AI 局部改图像素漂移检测与羽化回贴门禁 |
+| manga-cover-design | 图生图漫画封面与书腰排版（保留原画风 + 动态标题 Logo + 推荐人书腰） |
 | plan-before-code | 动手前最小方案对齐 |
 | prompt-polish | 提示词代写与削薄 |
 | refactor-safe | 零行为变更安全重构 |
+| rpg-status-card | 角色立绘图生图转 JRPG 状态面板（避脸 UI + chibi 像素人 + 底部眼神 cut-in） |
+| style-morph-strip | 同一角色横向多阶段材质蜕变（像素→体素→低模→3D→写实 + 过渡粒子） |
 | thinking-models | 18 个经典思维模型透镜 |
 | ui-deslop | 页面去 AI 味与降噪重构 |

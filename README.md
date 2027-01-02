@@ -24,6 +24,9 @@
 - skills/thinking-models/ — 零输入斜杠入口 `/thinking-models`：自动诊断当前对话卡点，从 18 个经典思维模型中挑 1-2 把刀直接切入
 - examples/cinemagraph/ — 完整案例（L3）：シネマグラフ生图模子（v0 3/9 → v1 9/9，含 v2 动效）
 - examples/cobalt-summer/ — 视觉包（L1）：盛夏钴蓝治愈系二次元电影感生图（提炼自 @Zidanstudio777 长文：风格分工 + 冷暖比例 + 小人物留白 + 统一风向）
+- examples/style-morph-strip/ — 视觉包（L1）：同一角色横向多阶段材质蜕变（原句出自 @shironagasu_ai，含 3 个非 hy 模型实测校准）
+- examples/rpg-status-card/ — 视觉包（L1）：角色立绘图生图转 JRPG 状态面板（出自 @shironagasu_ai note 教程，避脸排版 + 眼神 cut-in）
+- examples/manga-cover-design/ — 视觉包（L1）：漫画封面与书腰排版设计（出自 @shironagasu_ai，图生图保留原画风 + 动态标题 Logo）
 - examples/designnokoto-reference/ — 完整案例（L2）：日式官网视觉参考检索（要风格不要规范，参考卡直接进 design-vault）
 - examples/beautiful-default/ — 单文件小包：「用你觉得最美的方式做」（人定题、模型定美感）
 - examples/prompt-polish/ — 日常包：提示词代写与削薄（把粗糙需求改写成「目标 + 硬边界 + 事实锚点 + 验收标准」）
@@ -123,6 +126,10 @@ New-Item -ItemType Junction -Path "$HOME\.gemini\config\plugins\promptc" -Target
 每个包一个目录：brief.md（瘦版粘贴）/ system.md（完整版）/
 contract.md（变量与输出契约）/ evals.yaml（control、edge、boundary、held-out）/
 rubric.md（硬软约束）/ CHANGELOG.md（每版改动理由）。
+
+### 视觉生图跨模型速查
+
+跨模型参数转写（MJ `--sref`/`--p`/`--no` 在非 MJ 模型上怎么处理）、本机 5 个 `ImageGen` 模型的实测性格与边界（混元 3.5 / MiniMax H3 满血与高速 / 可灵 v4），以及シロナガス未单独立包的短原句合集，统一见 [docs/visual-model-notes.md](docs/visual-model-notes.md)。核心原则：**需要文字的包（封面、UI 面板）不要加 `no text`，只要无文字画面的包必须保留正文自然语言防字句、别只靠 `--no`**。
 
 ## 平台
 
