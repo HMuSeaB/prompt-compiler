@@ -19,8 +19,9 @@ promptc 的包数据与面板不绑定任何宿主。宿主只负责三件事：
 | 宿主 | 数据来源 | 夹入 / 透镜 | 投递 | 写回 | 发现方式 |
 |---|---|---|---|---|---|
 | Antigravity（MCP Apps 宿主） | `resources/read` 注入 `window.__PROMPTC_BOOT__` | `ui/update-model-context` | `ui/message` | 不变 | MCP 配置 `mcp_config.json` |
-| WorkBuddy（本地插件，`.codebuddy-plugin/plugin.json` + `mcp.json`） | MCP stdio 工具 `promptc_list` / `promptc_brief` / `promptc_read`（直接读 `examples/`） | 无面板；由技能 `promptc-packs` 把用户指令路由到 `promptc_brief` | 无 | 无 | `mcp.json` 连接器 `atelier`（`node ${PLUGIN_ROOT}/mcp/server.mjs`）+ 技能 `promptc-packs` |
-| WorkBuddy + wbmux 注入面板（v25+，配 promptcDir 才启用） | `promptc serve` 注入 boot（`__PROMPTC_HTTP__`） | 回落为投递（剪贴板 + outbox） | 剪贴板 + `POST /api/dispatch` | `POST /api/proof` 可用，界面暂未写 | 读 `~/.promptc/run.json` + `/api/health` 探活 |
+| WorkBuddy（skill 直挂，默认） | 技能按绝对路径直读仓库 `examples/<id>/` 或调 `promptc.mjs brief` CLI（不依赖 MCP） | 斜杠入口 `/thinking-models`、`/carte-blanche`；技能 `compile-prompts` | 面板侧复制剪贴板，用户粘贴进对话框发送 | 无 | `node scripts/install-wb.mjs` 写入 `~/.workbuddy/skills/<name>/SKILL.md` |
+| WorkBuddy（本地插件，备选，`--marketplace`） | MCP stdio 工具 `promptc_list` / `promptc_brief` / `promptc_read`（直接读 `examples/`） | 无面板；由技能 `promptc-packs` 把用户指令路由到 `promptc_brief` | 无 | 无 | `.codebuddy-plugin/plugin.json` + `mcp.json` 连接器 `atelier`（需宿主 UI 完成插件安装） |
+| WorkBuddy + wbmux 注入面板（v25+，配 promptcDir 才启用） | `promptc serve` 注入 boot（`__PROMPTC_HTTP__`） | 回落为投递（剪贴板 + outbox）；斜杠能否执行取决于技能是否已挂载 | 剪贴板复制（用户粘贴发送）+ `POST /api/dispatch` | `POST /api/proof` 可用，界面暂未写 | 读 `~/.promptc/run.json` + `/api/health` 探活 |
 | 浏览器（`promptc ui`） | 同上 | 回落为投递 | 剪贴板 + outbox | 同上 | 终端直接打开 `/ui/atelier?t=` |
 | 任意 CLI agent / 管道 | `promptc brief <id>`（stdout） | 无 | 无 | 无 | 直接调命令 |
 
@@ -70,14 +71,25 @@ promptc 的包数据与面板不绑定任何宿主。宿主只负责三件事：
 
 `plugin.json` + `mcp_config.json` 声明 `mcp/server.mjs`。工具 `open_atelier` 带 `_meta.ui.resourceUri = ui://promptc/atelier.html` 与 `com.google.antigravity/ui.entrypoints[type=aux_pane]`；`resources/read` 返回注入 boot 的 HTML。另有仓库外的右缘侧笺（Antigravity 主题补丁 chunk），不属本契约，也不可移植。
 
-### 2. WorkBuddy · 本地插件（MCP stdio，默认路径）
+### 2. WorkBuddy · skill 直挂与本地插件
+
+#### 2.1 Skill 直挂（默认路径）
+
+WorkBuddy 斜杠命令与技能发现会扫描用户级 `~/.workbuddy/skills/<name>/SKILL.md`（配置目录可用 `WORKBUDDY_CONFIG_DIR` 覆盖）。这条路不经过插件市场，绕开了部分版本没有插件安装入口的问题：
+
+- 安装与同步：`node scripts/install-wb.mjs`（不带参数）把 `skills/` 下所有含 `SKILL.md` 的目录复制到 `<WORKBUDDY_CONFIG_DIR>/skills/<name>/`，并把 `SKILL.md` 里的 `../../examples/`、`../../docs/`、`../../scripts/` 以及 `prompt-compiler/examples/` 统一**单趟**改写为当前仓库绝对路径（正斜杠，不二次拼接）。只写 WorkBuddy 配置目录，不改仓库源文件；重跑即覆盖更新。
+- 生效与维护：同步后需**重启 WorkBuddy** 重新扫描技能。因为目标是副本而非软链接，仓库里 `SKILL.md` 更新、新增技能或仓库移动位置后，需重跑一次脚本。
+- 读包方式：不强制依赖 `atelier` MCP——技能直接按绝对路径读 `examples/<id>/brief.md` 等文件，或调 `node scripts/promptc.mjs brief <id>` CLI。
+- 宿主限制背景：实测 WorkBuddy 5.13.2 国区版界面未暴露「插件市场 / 我创建的」入口，本地市场仅复制文件不会写入 `known_marketplaces.json` 与 `installed_plugins.json`，导致插件从未安装、斜杠报「没有找到技能」。skill 直挂是该环境下的推荐路径。
+
+#### 2.2 本地插件（`--marketplace`，备选路径）
 
 WorkBuddy 插件包规范读 `.codebuddy-plugin/plugin.json` 与根目录 `mcp.json`（不是根 `plugin.json` / `mcp_config.json`——那两份给 Antigravity）：
 
 - 清单：`.codebuddy-plugin/plugin.json` 声明 `extensions["ai.workbuddy"].connectors[]` 里 `atelier`（`id: promptc.atelier`，`provider: promptc`，无需授权）；`mcp.json` 以 `type: "stdio"` 跑 `node ${PLUGIN_ROOT}/mcp/server.mjs`。前提是本机有 Node。
-- 安装：`node scripts/install-wb.mjs` 把插件复制到 `$WORKBUDDY_CONFIG_DIR/plugins/marketplaces/workbuddy-plugins-local/promptc`（重跑即更新），并写入同市场 `marketplace.json`；重启 WorkBuddy 后在「插件市场 → 我的 → 我创建的」找到「印谱 · 提示词编译器」点安装（首页/发现页只列市场插件，安装前 MCP 服务管理里也不会出现 atelier）。插件目录名必须等于清单 `name`（`promptc`），所以不要直接把 `prompt-compiler` 目录当插件根用。
-- 工具（不依赖宿主 UI，WorkBuddy 不支持 MCP Apps 也能用）：`promptc_list` 列包、`promptc_brief { id }` 返回 `examples/<id>/brief.md` 原文、`promptc_read { id, file? }` 列文件或读单个文件（仅限 `KNOWN_PKG_FILES`）。`open_atelier` 保留给 MCP Apps 宿主，在 WorkBuddy 里只回一段说明文本。
-- 技能路由：`skills/promptc-packs/SKILL.md` 覆盖「按 xxx brief 的规范执行」「用印谱里的 xxx」「prompt-compiler/examples/…」等说法，要求先调 `promptc_brief` 或读 `../../examples/<id>/brief.md`，不要全盘搜索 `brief.md`。`compile-prompts` / `carte-blanche` / `thinking-models` 三个技能也在同一插件里随装随用。
+- 安装：`node scripts/install-wb.mjs --marketplace` 把插件复制到 `$WORKBUDDY_CONFIG_DIR/plugins/marketplaces/workbuddy-plugins-local/promptc`（重跑即更新），并写入同市场 `marketplace.json`；随后在「插件市场 → 我的 → 我创建的」找到「印谱 · 提示词编译器」点安装（首页/发现页只列市场插件，不列本地创建的插件；安装前 MCP 服务管理里也不会出现它）。插件目录名必须等于清单 `name`（`promptc`），不能直接拿 `prompt-compiler` 目录当插件根。若宿主没有「我创建的」入口，改走 2.1。
+- 工具（插件真正安装启用后可用）：`promptc_list` 列包、`promptc_brief { id }` 返回 `examples/<id>/brief.md` 原文、`promptc_read { id, file? }` 列文件或读单个文件（仅限 `KNOWN_PKG_FILES`）。`open_atelier` 保留给 MCP Apps 宿主，在 WorkBuddy 里只回一段说明文本。
+- 技能路由：`skills/promptc-packs/SKILL.md` 覆盖「按 xxx brief 的规范执行」「用印谱里的 xxx」「prompt-compiler/examples/…」等说法，要求先调 `promptc_brief` 或直接读 `examples/<id>/brief.md`，不要全盘搜索 `brief.md`。`compile-prompts` / `carte-blanche` / `thinking-models` 三个技能也在同一插件里随装随用。
 - 侧栏面板：WorkBuddy 没有 MCP Apps 内嵌通道，面板仍走下面的 wbmux 注入面板（或浏览器 `promptc ui`）。
 
 ### 3. WorkBuddy · wbmux 注入面板
@@ -88,8 +100,9 @@ wbmux 通过客户端调试端口（CDP）把顶栏托盘注入渲染进程，�
 - 发现：`internal/promptc`（`~/.promptc/run.json` + `/api/health`）；守护每 3 秒现查，把 promptc 启用状态与地址纳入注入标记 `TagFor(embedURL, promptcEnabled, promptcURL)`——promptc 重启换端口/令牌或启停时自动重注入。
 - 托管（免手动启动 promptc）：wbmux 的 `config.json` 设 `promptcDir`（prompt-compiler 根目录）后，启动时本机没有活着的 promptc 就自动拉起 `node scripts/promptc.mjs serve --port 0`（日志写 `~/.wbmux/promptc-serve.log`），每 5 秒守护补拉，退出时停掉自己拉起的那个；用户手动起的 `promptc serve` 探活能通过就永远不碰。于是只开 wbmux 即可点亮印谱。
 - 展示：`internal/inject/panel.go` 的 `wbmux-seal-pop`，440×620，`allow="clipboard-write"`，与主弹层互斥，收起时连 iframe 移出 DOM。
-- 动作：页面走 HTTP 模式；投递落剪贴板 + outbox。
-- 未接：wbmux 读 `/api/dispatch` 并用 CDP 写 WorkBuddy 输入框（增强项）；界面侧 `POST /api/proof`。
+- 动作：页面走 HTTP 模式（`__PROMPTC_HTTP__`）；点「投递 →」向 `POST /api/dispatch` 写 outbox，同时 `navigator.clipboard.writeText` 把指令复制到剪贴板（toast 提示「已复制指令（粘贴即跑）」），需用户在对话框粘贴并发送。
+- 斜杠生效前提：`/thinking-models`、`/carte-blanche` 属于 WorkBuddy 技能调用，必须已通过 `install-wb.mjs`（或 `--marketplace` 插件安装）挂载技能并重启 WorkBuddy；否则 WorkBuddy 会把 `/thinking-models` 当普通文本接收。
+- 未接：wbmux 侧消费 `/api/dispatch` 并用 CDP 自动写 WorkBuddy 输入框（代码核实 `internal/` 目前无 `/api/dispatch` 消费方）；界面侧 `POST /api/proof`。
 - 联动细节（托管启动链、`promptcDir` 配置、排障、上下文长度与缓存）见 wbmux 仓库 `docs/PROMPTC-INTEGRATION.md`。
 
 ### 4. 浏览器
@@ -108,7 +121,7 @@ wbmux 通过客户端调试端口（CDP）把顶栏托盘注入渲染进程，�
 4. **动作回路**：有原生「写入上下文 / 发消息」就走原生；没有就用 outbox + 剪贴板。需要更强投递（例如写对方输入框）由宿主壳自己消费 `GET /api/dispatch` 实现。
 5. **失效与重连**：把 promptc 地址纳入宿主自己的注入/缓存标记，地址变化即重载 iframe；宿主刷新或重启后重新发现。
 6. **不复制前端**：不要 fork `atelier.html` 或重写包扫描；缺什么就加到 `lib/` 与 `/api/*`，所有宿主一起受益。
-7. **验收**：`node --test scripts/serve.test.mjs`、`node --test scripts/brief.test.mjs`、`node --test scripts/mcp.test.mjs` 通过；窄屏（≤460px）与 `promptc serve` 停启后的降级各走一遍。
+7. **验收**：`node --test scripts/serve.test.mjs`、`node --test scripts/brief.test.mjs`、`node --test scripts/mcp.test.mjs`、`node --test scripts/install-wb.test.mjs` 通过；窄屏（≤460px）与 `promptc serve` 停启后的降级各走一遍。
 
 ## 边界
 

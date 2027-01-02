@@ -12,7 +12,7 @@
 
 - plugin.json / mcp_config.json / mcp/ — 插件清单与零依赖侧栏面板（MCP App `画布与透镜`）：在侧边栏 `+` 菜单常驻空白试纸、活字压印进程、自动扫盘的印谱标本与十八透镜册页，支持分类筛选、原地展开正文/复制、预览落版或夹入输入框（配套的 Antigravity 右缘可收缩悬浮侧笺《印谱》位于 `zerogravity-src/scripts/antigravity/theme_patch/user/chunks/10-promptc-slipcase.js`）
 - .codebuddy-plugin/plugin.json / mcp.json / ai.workbuddy/assets/icon.svg — WorkBuddy 本地插件清单与连接器声明：连接器 `atelier` 以 stdio 方式跑 `node ${PLUGIN_ROOT}/mcp/server.mjs`，向 agent 暴露 `promptc_list` / `promptc_brief` / `promptc_read` 三个纯文本工具（外加 MCP Apps 宿主的 `open_atelier`），装在哪都能直接读包，不靠 agent 搜文件
-- scripts/install-wb.mjs — WorkBuddy 一键安装：把本仓库以目录联接挂进 `workbuddy-plugins-local` 市场并写入 `marketplace.json`
+- scripts/install-wb.mjs — WorkBuddy 一键安装：默认把 `skills/` 同步到 `~/.workbuddy/skills/` 并改写包路径为仓库绝对路径；加 `--marketplace` 才走本地插件市场复制
 - lib/ — 共享核心：`packages.mjs`（examples/* 扫描 / 分层 / 正文）、`proof.mjs`（.proof-state.json 读写）、`serve.mjs`（本地数据面）；MCP 壳、CLI 与 serve 共用同一份实现
 - scripts/promptc.mjs — 零依赖本地 CLI 工具：`list`（清单与成熟度）、`lint`（包格式与硬/软约束校验）、`init <name> [--full]`（一键生成 2/6 文件骨架）、`proof`（写入 `.proof-state.json` 驱动侧栏活字压印区）、`brief <id>`（只向 stdout 输出 brief.md，给任意 CLI agent / 管道）、`serve` / `ui`（启动本地数据面，给非 MCP 宿主用）
 - docs/design.md — 项目设计：定位、输出包格式、迭代闭环、分期
@@ -80,23 +80,34 @@ Windows 上可以直接双击仓库根目录的两个 bat（都切到脚本所�
 | `POST/GET /api/dispatch` | 投递 outbox：页面把「投递」意图记下，宿主壳可取走 |
 | `GET /api/health` | 探活 |
 
-地址写在 `~/.promptc/run.json`（`url / origin / port / token / pid / repoRoot`），宿主壳按这个文件发现服务并探活。面板在 ≤460px 窄栏下自动单列堆叠。**已接入**：wbmux 注入面板（默认关闭——在 `~/.wbmux/config.json` 配了 `promptcDir` 才启用：顶栏 `wbmux` 胶囊旁多出朱红「印谱」胶囊与 440×620 弹层，并随 wbmux 自动托管 `promptc serve`，只开 wbmux 即可；promptc 未运行时胶囊半透明、点击给提示；未配置时 wbmux 完全不生成印谱入口）；浏览器 `promptc ui`；任意 CLI agent 走 `brief`。完整的宿主能力矩阵、降级链与新增 harness 清单见 [docs/harness-adapters.md](docs/harness-adapters.md)。接口与 CLI 回归：`node --test scripts/serve.test.mjs scripts/brief.test.mjs scripts/mcp.test.mjs`。
+地址写在 `~/.promptc/run.json`（`url / origin / port / token / pid / repoRoot`），宿主壳按这个文件发现服务并探活。面板在 ≤460px 窄栏下自动单列堆叠。**已接入**：wbmux 注入面板（默认关闭——在 `~/.wbmux/config.json` 配了 `promptcDir` 才启用：顶栏 `wbmux` 胶囊旁多出朱红「印谱」胶囊与 440×620 弹层，并随 wbmux 自动托管 `promptc serve`，只开 wbmux 即可；promptc 未运行时胶囊半透明、点击给提示；未配置时 wbmux 完全不生成印谱入口）；浏览器 `promptc ui`；任意 CLI agent 走 `brief`。完整的宿主能力矩阵、降级链与新增 harness 清单见 [docs/harness-adapters.md](docs/harness-adapters.md)。接口与 CLI 回归：`node --test scripts/serve.test.mjs scripts/brief.test.mjs scripts/mcp.test.mjs scripts/install-wb.test.mjs`。
 
 ## 安装到各宿主
 
-### WorkBuddy（本地插件，推荐）
+### WorkBuddy（skill 直挂，推荐）
 
 ```powershell
 node scripts/install-wb.mjs
 ```
 
-脚本把插件复制到 `%WORKBUDDY_CONFIG_DIR%`（默认 `~/.workbuddy`）的 `plugins/marketplaces/workbuddy-plugins-local/promptc`，并写进同市场的 `.codebuddy-plugin/marketplace.json`（重跑脚本即更新）。重启 WorkBuddy 后打开「插件市场」→「我的」tab →「我创建的」分区，找到「印谱 · 提示词编译器」点「安装」（插件市场首页只列市场插件，不列本地创建的插件；安装前「MCP 服务管理」里也不会出现它）。装好后：
+默认模式把 `skills/` 下的 4 个技能复制到 `%WORKBUDDY_CONFIG_DIR%`（默认 `~/.workbuddy`）的 `skills/<name>/`，并把 `SKILL.md` 里的 `../../examples`、`../../docs`、`../../scripts` 相对引用改写为当前仓库的绝对路径（不改仓库原文件）。**完全退出并重启 WorkBuddy** 后即可使用：
 
-- 连接器 `atelier` 提供 `promptc_list` / `promptc_brief` / `promptc_read`：agent 直接拿包清单与 brief 原文，**不需要知道仓库装在哪，也不用搜文件**；
-- 技能 `promptc-packs` 负责路由：用户说「按 refactor-safe 的规范执行」或贴出 `prompt-compiler/examples/refactor-safe/brief.md` 时，agent 先取该包 `brief.md` 原文再执行；
-- 斜杠入口 `/carte-blanche`、`/thinking-models` 与 `compile-prompts` 技能随插件一起可用。
+- 斜杠入口 `/thinking-models`（可带模型名，如 `/thinking-models 逆向`）与 `/carte-blanche`；
+- 技能 `promptc-packs` 负责路由：用户说「按 refactor-safe 的规范执行」或贴出 `prompt-compiler/examples/refactor-safe/brief.md` 时，直接按绝对路径读该包 `brief.md` 原文执行，不需要 `atelier` MCP 也不需要搜盘；
+- `compile-prompts` 技能同样随装可用。
 
-前提：本机有 Node（`mcp.json` 以 `node` 启动 MCP 服务，客户端不托管运行时）。WorkBuddy 不支持 MCP Apps 内嵌面板，侧栏《画布与透镜》请走 wbmux 注入面板（配 `promptcDir`）或 `node scripts/promptc.mjs ui` 在浏览器打开。
+注意两点：
+
+- 以后改了仓库里的 `SKILL.md`、新增了技能或移动了仓库位置，重跑一次 `node scripts/install-wb.mjs` 即可同步（`~/.workbuddy/skills/` 里放的是副本，不是实时链接）。
+- wbmux「印谱」弹层（顶栏朱红胶囊，配 `promptcDir` 后由 wbmux 托管 `promptc serve`）里的「投递 →」目前会把指令**复制到剪贴板**，需要粘贴进对话框再发送；必须先跑过上面的 skill 同步并重启 WorkBuddy，否则 `/thinking-models` 会被当成普通文本发出。侧栏《画布与透镜》也可以走 `node scripts/promptc.mjs ui` 在浏览器打开。
+
+#### 备选：本地插件市场方式（`--marketplace`）
+
+```powershell
+node scripts/install-wb.mjs --marketplace
+```
+
+该模式把插件复制到 `plugins/marketplaces/workbuddy-plugins-local/promptc` 并写入同市场的 `.codebuddy-plugin/marketplace.json`。它要求宿主界面提供「插件市场 → 我的 → 我创建的 → 安装」入口：部分版本（如 WorkBuddy 5.13.2 国区版）未暴露该入口，`known_marketplaces.json` / `installed_plugins.json` 不会自动登记，仅复制文件无法完成安装。若宿主确实提供该入口，安装成功后连接器 `atelier` 会提供 `promptc_list` / `promptc_brief` / `promptc_read` 三个 MCP 工具，`.codebuddy-plugin/plugin.json` 与 `mcp.json` 保留原样供此模式使用。
 
 ### Antigravity / Gemini 插件目录
 
